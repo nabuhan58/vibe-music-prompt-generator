@@ -78,3 +78,10 @@ Open **`songwriting.html`** for a second, complementary app: randomized **songwr
 | `songwriting-app.js` | Songwriting engine, locks, commands, prompt builders, i18n |
 
 Both apps are fully client-side and share `music-db.js`.
+
+## Standalone single-file builds
+
+- `ragafusion-standalone.html` — entire RagaFusion Studio with CSS and JS inlined
+- `ragabol-standalone.html` — entire RagaBol Studio with CSS and JS inlined
+
+Download either file and open it directly in any browser — no sibling files, server, or build step needed.
