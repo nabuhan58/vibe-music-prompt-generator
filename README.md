@@ -56,3 +56,25 @@ The database spans:
 ## Browser Support
 
 Works in all modern browsers (Chrome, Firefox, Safari, Edge). No build step required.
+
+---
+
+## RagaBol Studio — AI Songwriting Prompt Generator
+
+Open **`songwriting.html`** for a second, complementary app: randomized **songwriting** prompts for Indian & Malayalam music, ready to paste into Suno / Udio / Lyria.
+
+- **20 locked fields** — language (incl. Manglish & Hindustani Mix), region, raga (arohana/avarohana + gamaka), tala, BPM, key, genre, sub-genre, rule-of-three instruments (Rhythm / Lead / Bed), mood/rasa, alankara, kaafiya, radif, behar meter, Hindustani lexicon, storytelling, structure, gamaka
+- **Trigger commands** — Surprise Me (full randomization), Randomize (respects locks), Random Track (adds a title), Fusion Track (traditional × electronic blend)
+- **Short + Enhanced prompts** with copy buttons for Suno's Style field
+- **Poetry layer** — kaafiya rhyme-end words, radif refrains, alankara devices, Behr meters, Dil/Qalb-style Hindustani lexicon pairs
+- **Trilingual UI** — English / മലയാളം / हिन्दी
+- **Rule engine warnings** for raga time theory vs BPM and complex tala at high tempo
+
+| File | Purpose |
+|------|---------|
+| `songwriting.html` | Songwriting app shell |
+| `songwriting.css` | Dark theme for the songwriting app |
+| `songwriting-db.js` | SONG_DB taxonomy (languages, rasas, alankaras, kaafiya/radif, behars, lexicon, electronic genres, pools) |
+| `songwriting-app.js` | Songwriting engine, locks, commands, prompt builders, i18n |
+
+Both apps are fully client-side and share `music-db.js`.

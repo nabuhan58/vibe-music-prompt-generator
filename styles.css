@@ -636,3 +636,14 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent-primary);
 }
+
+/* ============ CROSS-APP LINK ============ */
+
+.footer-app-link {
+    color: var(--accent-secondary, #4fc3a1);
+    text-decoration: none;
+}
+
+.footer-app-link:hover {
+    text-decoration: underline;
+}
