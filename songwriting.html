@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RagaBol Studio — Indian &amp; Malayalam AI Songwriting Prompt Generator</title>
+    <meta name="description" content="Random multilingual Indian & Malayalam AI songwriting prompts: ragas, talas, rasas, kaafiya, radif, behar meters, Hindustani lexicon and global electronic fusion. Ready for Suno and Udio.">
+    <link rel="stylesheet" href="songwriting.css">
+</head>
+<body>
+    <!-- ============ STICKY TOP CONTROL BAR ============ -->
+    <header class="sw-control-bar">
+        <div class="sw-control-inner">
+            <div class="sw-brand">
+                <h1 class="sw-app-title" data-i18n="appTitle">RagaBol Studio</h1>
+                <p class="sw-app-subtitle" data-i18n="tagline">Indian &amp; Malayalam AI Songwriting Prompt Generator</p>
+            </div>
+            <div class="sw-controls">
+                <button id="btn-surprise" class="sw-btn sw-btn-primary" data-i18n="btnSurprise" title="Fully randomize every field and clear locks">✨ Surprise Me</button>
+                <button id="btn-randomize" class="sw-btn" data-i18n="btnRandomize" title="Re-roll every unlocked field">🎲 Randomize</button>
+                <button id="btn-random-track" class="sw-btn" data-i18n="btnRandomTrack" title="Fully randomize everything and generate a track title">🎵 Random Track</button>
+                <button id="btn-fusion-track" class="sw-btn" data-i18n="btnFusionTrack" title="Blend a traditional Indian genre with a global electronic genre">🔀 Fusion Track</button>
+                <button id="btn-lock-all" class="sw-btn" data-i18n="btnLockAll">🔒 Lock All</button>
+                <button id="btn-unlock-all" class="sw-btn" data-i18n="btnUnlockAll">🔓 Unlock All</button>
+                <button id="btn-reset" class="sw-btn sw-btn-danger" data-i18n="btnReset">↺ Reset</button>
+                <label class="sw-lang-label">
+                    <span data-i18n="uiLang">UI language</span>
+                    <select id="ui-lang">
+                        <option value="en">English</option>
+                        <option value="ml">മലയാളം</option>
+                        <option value="hi">हिन्दी</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============ GENERATED PROMPT OUTPUT ============ -->
+    <section class="sw-output-section">
+        <div class="sw-output-header">
+            <h2 data-i18n="outputTitle">📋 Generated Songwriting Prompts</h2>
+            <div class="sw-output-actions">
+                <button id="btn-copy-short" class="sw-btn sw-btn-small" data-i18n="copyShort">📋 Copy Short</button>
+                <button id="btn-copy-enhanced" class="sw-btn sw-btn-small sw-btn-primary" data-i18n="copyEnhanced">📋 Copy Enhanced</button>
+            </div>
+        </div>
+
+        <div id="track-title-row" class="sw-track-title" style="display:none;">
+            <strong data-i18n="trackTitleLabel">Track title</strong>:
+            <span id="track-title"></span>
+        </div>
+
+        <div class="sw-output-panel">
+            <h3 class="sw-panel-label" data-i18n="shortPrompt">✂️ Short prompt (Suno Style field)</h3>
+            <div id="short-prompt" class="sw-prompt-box"></div>
+        </div>
+        <div class="sw-output-panel">
+            <h3 class="sw-panel-label" data-i18n="enhancedPrompt">📖 Enhanced prompt</h3>
+            <div id="enhanced-prompt" class="sw-prompt-box sw-prompt-enhanced"></div>
+        </div>
+        <div id="rule-warnings" class="sw-rule-warnings" style="display:none;"></div>
+    </section>
+
+    <!-- ============ PARAMETER CARD GRID ============ -->
+    <main class="sw-parameter-grid" id="parameter-grid">
+        <!-- Cards are generated dynamically by songwriting-app.js -->
+    </main>
+
+    <!-- ============ RULE-OF-THREE VISUALIZER ============ -->
+    <section class="sw-schema-section">
+        <h2 data-i18n="layersTitle">🏗️ Rule of Three — Rhythm / Lead / Bed</h2>
+        <div class="sw-schema-layers">
+            <div class="sw-schema-layer sw-layer-rhythm">
+                <h3 data-i18n="layerRhythm">🥁 Rhythm</h3>
+                <p id="layer-rhythm"></p>
+            </div>
+            <div class="sw-schema-layer sw-layer-lead">
+                <h3 data-i18n="layerLead">🎼 Lead</h3>
+                <p id="layer-lead"></p>
+            </div>
+            <div class="sw-schema-layer sw-layer-bed">
+                <h3 data-i18n="layerBed">🎹 Bed</h3>
+                <p id="layer-bed"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="sw-footer">
+        <p data-i18n="footerNote">Fully client-side · ready-to-paste prompts for AI music platforms</p>
+        <p class="sw-footer-links"><a href="index.html">← RagaFusion Studio (music-production prompts)</a></p>
+    </footer>
+
+    <script src="music-db.js"></script>
+    <script src="songwriting-db.js"></script>
+    <script src="songwriting-app.js"></script>
+</body>
+</html>
