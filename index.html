@@ -5,7 +5,747 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RagaFusion Studio — Multilingual AI Music Prompt Generator</title>
     <meta name="description" content="Random Multilingual AI Music Prompt Generator for Suno, Udio, and Lyria. Music-production-only prompts. No lyrics.">
-    <link rel="stylesheet" href="styles.css">
+    <style>
+/* ============ RagaFusion Studio — Styles ============ */
+
+:root {
+    --bg-dark: #0f0f1a;
+    --bg-card: #1a1a2e;
+    --bg-card-hover: #16213e;
+    --bg-input: #0f0f1a;
+    --accent-primary: #e94560;
+    --accent-secondary: #0f3460;
+    --accent-tertiary: #16213e;
+    --accent-gold: #f5b301;
+    --accent-green: #2ecc71;
+    --accent-red: #e74c3c;
+    --text-primary: #eaeaea;
+    --text-secondary: #a0a0b0;
+    --text-muted: #6a6a7a;
+    --border-color: #2a2a3e;
+    --border-focus: #e94560;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --shadow-glow: 0 0 20px rgba(233, 69, 96, 0.3);
+    --radius: 12px;
+    --radius-small: 6px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Roboto', -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ============ CONTROL BAR ============ */
+
+.control-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--bg-dark) 100%);
+    border-bottom: 2px solid var(--accent-primary);
+    box-shadow: var(--shadow);
+    padding: 1rem 1.5rem;
+}
+
+.control-bar-inner {
+    max-width: 1800px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.brand .app-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.brand .app-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* ============ BUTTONS ============ */
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--radius-small);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), #c0392b);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--accent-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-danger {
+    background: var(--accent-red);
+    color: white;
+}
+
+.btn-small {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+}
+
+/* ============ FUSION TOGGLE ============ */
+
+.toggle-fusion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.toggle-fusion input {
+    display: none;
+}
+
+.toggle-slider {
+    width: 44px;
+    height: 24px;
+    background: var(--border-color);
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.3s;
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s;
+}
+
+.toggle-fusion input:checked + .toggle-slider {
+    background: var(--accent-primary);
+}
+
+.toggle-fusion input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.toggle-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.toggle-fusion input:checked ~ .toggle-label {
+    color: var(--accent-primary);
+}
+
+/* ============ OUTPUT SECTION ============ */
+
+.output-section {
+    max-width: 1800px;
+    margin: 1.5rem auto;
+    padding: 0 1.5rem;
+}
+
+.output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.output-header h2 {
+    font-size: 1.25rem;
+    color: var(--accent-gold);
+}
+
+.output-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.output-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 768px) {
+    .output-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+.output-panel {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.panel-label {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.positive-label {
+    color: var(--accent-green);
+}
+
+.negative-label {
+    color: var(--accent-red);
+}
+
+.prompt-box {
+    background: var(--bg-input);
+    border-radius: var(--radius-small);
+    padding: 1rem;
+    min-height: 120px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid var(--border-color);
+}
+
+.positive-box {
+    border-left: 3px solid var(--accent-green);
+}
+
+.negative-box {
+    border-left: 3px solid var(--accent-red);
+}
+
+.rule-warnings {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: rgba(245, 179, 1, 0.1);
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius-small);
+    color: var(--accent-gold);
+    font-size: 0.85rem;
+    display: none;
+}
+
+.rule-warnings.active {
+    display: block;
+}
+
+/* ============ PARAMETER GRID ============ */
+
+.parameter-grid {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+@media (max-width: 1400px) {
+    .parameter-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 1000px) {
+    .parameter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .parameter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============ PARAMETER CARD ============ */
+
+.param-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.param-card:hover {
+    border-color: var(--accent-secondary);
+    box-shadow: var(--shadow);
+}
+
+.param-card.locked {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 10px rgba(245, 179, 1, 0.2);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--accent-tertiary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.lock-toggle {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    transition: transform 0.2s;
+}
+
+.lock-toggle:hover {
+    transform: scale(1.2);
+}
+
+.card-body {
+    padding: 0.75rem 1rem;
+}
+
+/* ============ TRI-STATE PILL ============ */
+
+.tri-state {
+    display: flex;
+    background: var(--bg-input);
+    border-radius: 20px;
+    padding: 3px;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border-color);
+}
+
+.tri-state-btn {
+    flex: 1;
+    padding: 0.3rem 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 16px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tri-state-btn.active[data-state="include"] {
+    background: var(--accent-green);
+    color: white;
+}
+
+.tri-state-btn.active[data-state="auto"] {
+    background: var(--accent-secondary);
+    color: white;
+}
+
+.tri-state-btn.active[data-state="exclude"] {
+    background: var(--accent-red);
+    color: white;
+}
+
+/* ============ SELECT & CHIPS ============ */
+
+.param-select {
+    width: 100%;
+    padding: 0.5rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-small);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+}
+
+.param-select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+.chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+}
+
+.chip {
+    padding: 0.2rem 0.6rem;
+    background: var(--accent-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.chip:hover {
+    background: var(--accent-secondary);
+    color: var(--text-primary);
+}
+
+.chip.selected {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: white;
+}
+
+.param-search {
+    width: 100%;
+    padding: 0.4rem 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-small);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+}
+
+.param-search::placeholder {
+    color: var(--text-muted);
+}
+
+.param-search:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+.current-value {
+    margin-top: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    background: rgba(233, 69, 96, 0.1);
+    border-radius: var(--radius-small);
+    font-size: 0.75rem;
+    color: var(--accent-gold);
+    display: none;
+}
+
+.current-value.visible {
+    display: block;
+}
+
+/* ============ SCHEMA SECTION ============ */
+
+.schema-section {
+    max-width: 1800px;
+    margin: 0 auto 2rem;
+    padding: 0 1.5rem;
+}
+
+.schema-section h2 {
+    color: var(--accent-gold);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.schema-layers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+@media (max-width: 900px) {
+    .schema-layers {
+        grid-template-columns: 1fr;
+    }
+}
+
+.schema-layer {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.schema-layer h3 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.rhythm-layer {
+    border-left: 4px solid var(--accent-primary);
+}
+
+.rhythm-layer h3 {
+    color: var(--accent-primary);
+}
+
+.melody-layer {
+    border-left: 4px solid var(--accent-gold);
+}
+
+.melody-layer h3 {
+    color: var(--accent-gold);
+}
+
+.harmony-layer {
+    border-left: 4px solid var(--accent-green);
+}
+
+.harmony-layer h3 {
+    color: var(--accent-green);
+}
+
+.schema-layer p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-family: 'Consolas', monospace;
+}
+
+/* ============ FUSION SECTION ============ */
+
+.fusion-section {
+    max-width: 1800px;
+    margin: 0 auto 2rem;
+    padding: 0 1.5rem;
+}
+
+.fusion-section h2 {
+    color: var(--accent-primary);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.fusion-pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.fusion-stage {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-primary);
+    border-radius: var(--radius-small);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-primary);
+}
+
+.fusion-arrow {
+    color: var(--accent-primary);
+    font-size: 1.2rem;
+}
+
+/* ============ PRESETS SECTION ============ */
+
+.presets-section {
+    max-width: 1800px;
+    margin: 0 auto 2rem;
+    padding: 1.5rem;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+}
+
+.presets-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.presets-header h2 {
+    color: var(--accent-gold);
+    font-size: 1.25rem;
+}
+
+.presets-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.presets-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+}
+
+.preset-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-small);
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.preset-item:hover {
+    border-color: var(--accent-primary);
+}
+
+.preset-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.preset-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preset-date {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.preset-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.preset-btn {
+    background: var(--accent-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+}
+
+.preset-btn:hover {
+    background: var(--accent-secondary);
+    color: var(--text-primary);
+}
+
+.preset-btn.load {
+    color: var(--accent-green);
+}
+
+.preset-btn.delete {
+    color: var(--accent-red);
+}
+
+/* ============ FOOTER ============ */
+
+.footer {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.guardrails {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    text-align: left;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.guardrails h3 {
+    color: var(--accent-green);
+    margin-bottom: 0.75rem;
+}
+
+.guardrails ul {
+    list-style: none;
+}
+
+.guardrails li {
+    padding: 0.3rem 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.footer-note {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* ============ SCROLLBAR ============ */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--accent-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+    </style>
 </head>
 <body>
     <!-- ============ STICKY TOP CONTROL BAR ============ -->
@@ -57,7 +797,7 @@
 
     <!-- ============ MODULAR PARAMETER GRID ============ -->
     <main class="parameter-grid" id="parameter-grid">
-        <!-- Cards are generated dynamically by app.js -->
+        <!-- Cards are generated dynamically by inline script -->
     </main>
 
     <!-- ============ THREE-LAYER SCHEMA VISUALIZER ============ -->
@@ -83,7 +823,7 @@
     <section class="fusion-section" id="fusion-section" style="display:none;">
         <h2>🔀 Fusion Mode Pipeline</h2>
         <div class="fusion-pipeline" id="fusion-pipeline">
-            <!-- Fusion stages injected by app.js -->
+            <!-- Fusion stages injected by inline script -->
         </div>
     </section>
 
@@ -117,7 +857,1747 @@
         <p class="footer-note">Built for AI music engines · Suno · Udio · Lyria</p>
     </footer>
 
-    <script src="music-db.js"></script>
-    <script src="app.js"></script>
+    <script>
+/* =========================================================================
+   MUSIC_DB — Comprehensive Musicology Taxonomy (28 dimensions)
+   RagaFusion Studio — Multilingual AI Music Prompt Generator
+   ========================================================================= */
+
+'use strict';
+
+const MUSIC_DB = {
+
+    /* ---------- 1. LANGUAGES / DIALECTS ---------- */
+    languages: [
+        { id: 'malayalam', name: 'Malayalam', region: 'Kerala', phonetic: 'melodic, syllabic emphasis on vowels' },
+        { id: 'tamil', name: 'Tamil', region: 'Tamil Nadu', phonetic: 'rhythmic consonant clusters, retroflex emphasis' },
+        { id: 'telugu', name: 'Telugu', region: 'Andhra Pradesh', phonetic: 'rolling r sounds, elongated vowels' },
+        { id: 'kannada', name: 'Kannada', region: 'Karnataka', phonetic: 'soft consonants, nasal resonance' },
+        { id: 'hindi', name: 'Hindi', region: 'North India', phonetic: 'chest-voice resonance, clear diction' },
+        { id: 'bengali', name: 'Bengali', region: 'West Bengal', phonetic: 'nasalized vowels, lyrical flow' },
+        { id: 'marathi', name: 'Marathi', region: 'Maharashtra', phonetic: 'guttural textures, rhythmic drive' },
+        { id: 'punjabi', name: 'Punjabi', region: 'Punjab', phonetic: 'high energy, throat singing quality' },
+        { id: 'gujarati', name: 'Gujarati', region: 'Gujarat', phonetic: 'bright, percussive syllables' },
+        { id: 'odia', name: 'Odia', region: 'Odisha', phonetic: 'flowing vowels, temple chant resonance' },
+        { id: 'assamese', name: 'Assamese', region: 'Assam', phonetic: 'soft breathy tones, folk melody' },
+        { id: 'sanskrit', name: 'Sanskrit (chant)', region: 'Pan-Indian', phonetic: 'monastic chant timbre, long sustained vowels' },
+        { id: 'tulu', name: 'Tulu', region: 'Coastal Karnataka', phonetic: 'deep resonant tones' },
+        { id: 'beary', name: 'Beary', region: 'Malabar coast', phonetic: 'Arabic-inflected phonetics' },
+        { id: 'english', name: 'English', region: 'Global', phonetic: 'clear articulate delivery' },
+        { id: 'french', name: 'French', region: 'Global', phonetic: 'smooth legato phrasing' },
+        { id: 'spanish', name: 'Spanish', region: 'Global', phonetic: 'rolled r, passionate timbre' },
+        { id: 'japanese', name: 'Japanese', region: 'Global', phonetic: 'soft consonants, pitch accent' },
+        { id: 'korean', name: 'Korean', region: 'Global', phonetic: 'crisp syllables, wide vibrato' },
+        { id: 'arabic', name: 'Arabic', region: 'Middle East', phonetic: 'guttural, melismatic runs' },
+        { id: 'sinhala', name: 'Sinhala', region: 'Sri Lanka', phonetic: 'rhythmic, island melodic patterns' },
+        { id: 'nepali', name: 'Nepali', region: 'Nepal/Himalaya', phonetic: 'mountain folk, flute-like phrasing' },
+        { id: 'bhojpuri', name: 'Bhojpuri', region: 'Bihar/East UP', phonetic: 'folky, energetic delivery' },
+        { id: 'rajasthani', name: 'Rajasthani', region: 'Rajasthan', phonetic: 'desert folk, sarangi-like timbre' },
+        { id: 'kashmiri', name: 'Kashmiri', region: 'Kashmir', phonetic: 'sufiana, santoor resonance' },
+        { id: 'instrumental', name: 'Instrumental (no vocables)', region: 'Global', phonetic: 'none — pure instrumentation' }
+    ],
+
+    /* ---------- 2. REGIONS / ORIGINS ---------- */
+    regions: [
+        { id: 'kerala', name: 'Kerala', subregion: 'South India', character: 'temple music heritage, backwater ambient textures' },
+        { id: 'malabar', name: 'Malabar', subregion: 'North Kerala', character: 'Arabic-Persian musical influence, Mappila traditions' },
+        { id: 'tamil_nadu', name: 'Tamil Nadu', subregion: 'South India', character: 'Carnatic classical roots, temple rhythms' },
+        { id: 'karnataka', name: 'Karnataka', subregion: 'South India', character: 'Hindustani-Carnatic fusion, soil-based rhythms' },
+        { id: 'andhra', name: 'Andhra Pradesh', subregion: 'South India', character: 'folk-drama traditions, energetic rhythms' },
+        { id: 'punjab', name: 'Punjab', subregion: 'North India', character: 'bhangra energy, dhol drumming' },
+        { id: 'rajasthan', name: 'Rajasthan', subregion: 'North West India', character: 'desert folk, sarangi melodies' },
+        { id: 'bengal', name: 'Bengal', subregion: 'East India', character: 'baul folk, flute-based melodies' },
+        { id: 'kashmir', name: 'Kashmir', subregion: 'North India', character: 'sufiana music, santoor textures' },
+        { id: 'assam', name: 'Assam', subregion: 'North East India', character: 'bihu rhythms, bamboo flute' },
+        { id: 'goa', name: 'Goa', subregion: 'West Coast', character: 'Portuguese-Indian fusion, fado influence' },
+        { id: 'coastal_karnataka', name: 'Coastal Karnataka', subregion: 'West Coast', character: 'Yakshagana theatre music' },
+        { id: 'sri_lankan_tamil', name: 'Sri Lankan Tamil', subregion: 'Indian Ocean', character: 'island rhythms, sea shanty influence' },
+        { id: 'maldives', name: 'Maldives', subregion: 'Indian Ocean', character: 'bodu beru drumming, oceanic rhythms' },
+        { id: 'west_africa', name: 'West Africa', subregion: 'Global', character: 'polyrhythms, kora and talking drum' },
+        { id: 'brazil', name: 'Brazil', subregion: 'Global', character: 'samba, bossa nova, berimbau' },
+        { id: 'iran', name: 'Persia / Iran', subregion: 'Middle East', character: 'maqam systems, tombak rhythms' },
+        { id: 'scotland', name: 'Scotland', subregion: 'Europe', character: 'bagpipe drones, reel rhythms' },
+        { id: 'ireland', name: 'Ireland', subregion: 'Europe', character: 'tin whistle, jigs and reels' },
+        { id: 'japan', name: 'Japan', subregion: 'East Asia', character: 'pentatonic scales, koto textures' }
+    ],
+
+    /* ---------- 3. GENRES ---------- */
+    genres: [
+        { id: 'carnatic', name: 'Carnatic Classical', family: 'Indian Classical', era: 'timeless' },
+        { id: 'hindustani', name: 'Hindustani Classical', family: 'Indian Classical', era: 'timeless' },
+        { id: 'filmi', name: 'Indian Filmi', family: 'Indian Popular', era: '1950s-2020s' },
+        { id: 'indian_folk', name: 'Indian Folk', family: 'Indian Folk', era: 'timeless' },
+        { id: 'mappila', name: 'Mappila Songs', family: 'Kerala/Malabar', era: 'timeless' },
+        { id: 'theyyam', name: 'Theyyam Ritual Music', family: 'Kerala Ritual', era: 'timeless' },
+        { id: 'oppa', name: 'Oppana', family: 'Malabar Celebration', era: 'timeless' },
+        { id: 'bhangra', name: 'Bhangra', family: 'Punjabi Folk', era: '1980s-present' },
+        { id: 'qawwali', name: 'Qawwali', family: 'Sufi Devotional', era: '13th century-present' },
+        { id: 'ghazal', name: 'Ghazal', family: 'Classical Poetry Music', era: '16th century-present' },
+        { id: 'thumri', name: 'Thumri', family: 'Hindustani Semi-Classical', era: '18th century-present' },
+        { id: 'dappu', name: 'Dappu / Folk Drum', family: 'Kerala Folk', era: 'timeless' },
+        { id: 'padayani', name: 'Padayani Ritual', family: 'Kerala Ritual', era: 'timeless' },
+        { id: 'pulavan', name: 'Pulavan Paatu', family: 'Kerala Folk', era: 'timeless' },
+        { id: 'onattukara', name: 'Onattukara Komthi', family: 'Kerala Folk', era: 'timeless' },
+        { id: 'jazz', name: 'Jazz', family: 'Global', era: '1920s-present' },
+        { id: 'blues', name: 'Blues', family: 'Global', era: '1860s-present' },
+        { id: 'rock', name: 'Rock', family: 'Global', era: '1950s-present' },
+        { id: 'electronic', name: 'Electronic / EDM', family: 'Global', era: '1980s-present' },
+        { id: 'ambient', name: 'Ambient', family: 'Global', era: '1970s-present' },
+        { id: 'cinematic', name: 'Cinematic Orchestral', family: 'Global', era: '1900s-present' },
+        { id: 'lofi', name: 'Lo-Fi Hip Hop', family: 'Global', era: '2000s-present' },
+        { id: 'reggae', name: 'Reggae', family: 'Global', era: '1960s-present' },
+        { id: 'metal', name: 'Heavy Metal', family: 'Global', era: '1970s-present' },
+        { id: 'country', name: 'Country / Americana', family: 'Global', era: '1920s-present' },
+        { id: 'kpop', name: 'K-Pop', family: 'Global Pop', era: '1990s-present' },
+        { id: 'afrobeats', name: 'Afrobeats', family: 'Global', era: '2000s-present' },
+        { id: 'baul', name: 'Baul Folk', family: 'Bengali Folk', era: 'timeless' },
+        { id: 'kathakali_music', name: 'Kathakali Music', family: 'Kerala Classical', era: 'timeless' },
+        { id: 'yakshagana', name: 'Yakshagana', family: 'Coastal Karnataka', era: 'timeless' },
+        { id: 'bhajan', name: 'Bhajan / Kirtan', family: 'Devotional', era: 'timeless' },
+        { id: 'sufi_fusion', name: 'Sufi Fusion', family: 'Contemporary Sufi', era: '2000s-present' },
+        { id: 'indie_indian', name: 'Indie Indian', family: 'Indian Independent', era: '2010s-present' },
+        { id: 'dhol_tash', name: 'Dhol Tash', family: 'Maharashtrian Folk', era: 'timeless' },
+        { id: 'lavani', name: 'Lavani', family: 'Maharashtrian Folk', era: 'timeless' }
+    ],
+
+    /* ---------- 4. MOODS & EMOTIONAL DESCRIPTORS ---------- */
+    moods: [
+        'serene', 'meditative', 'ecstatic', 'melancholic', 'joyful', 'romantic',
+        'mystical', 'energy-filled', 'nostalgic', 'dreamy', 'intense', 'playful',
+        'solemn', 'celebratory', 'contemplative', 'passionate', 'ethereal',
+        'grounded', 'trance-like', 'fiery', 'tender', 'majestic', 'intimate',
+        'epic', 'whimsical', 'haunting', 'uplifting', 'brooding', 'radiant',
+        'sacred', 'playful-childlike', 'defiant', 'yearning', 'serene-mystical'
+    ],
+
+    /* ---------- 5. INDIAN & KERALA INSTRUMENTS ---------- */
+    indianInstruments: [
+        { id: 'veena', name: 'Veena', family: 'string', ragas: 'all Carnatic ragas' },
+        { id: 'violin', name: 'Violin (Carnatic style)', family: 'string', ragas: 'all Carnatic ragas' },
+        { id: 'mridangam', name: 'Mridangam', family: 'percussion', talas: 'all Carnatic talas' },
+        { id: 'ghatam', name: 'Ghatam (clay pot)', family: 'percussion', talas: 'all Carnatic talas' },
+        { id: 'kanjira', name: 'Kanjira', family: 'percussion', talas: 'all Carnatic talas' },
+        { id: 'morsing', name: 'Morsing (jaw harp)', family: 'percussion', talas: 'any' },
+        { id: 'nadaswaram', name: 'Nadaswaram', family: 'wind', ragas: 'carnatic, folk' },
+        { id: 'thavil', name: 'Thavil', family: 'percussion', talas: 'carnatic temple talas' },
+        { id: 'idakka', name: 'Idakka', family: 'percussion', talas: 'theyyam, pooram' },
+        { id: 'chenda', name: 'Chenda', family: 'percussion', talas: 'kerala temple, theyyam' },
+        { id: 'ilathalam', name: 'Ilathalam (cymbals)', family: 'percussion', talas: 'kerala temple' },
+        { id: 'edakka', name: 'Edakka', family: 'percussion', talas: 'malabar folk' },
+        { id: 'dholak', name: 'Dholak', family: 'percussion', talas: 'hindustani, filmi' },
+        { id: 'tabla', name: 'Tabla', family: 'percussion', talas: 'hindustani talas' },
+        { id: 'pakhawaj', name: 'Pakhawaj', family: 'percussion', talas: 'dhrupad, khayal' },
+        { id: 'sarangi', name: 'Sarangi', family: 'string', ragas: 'hindustani ragas' },
+        { id: 'sitar', name: 'Sitar', family: 'string', ragas: 'hindustani ragas' },
+        { id: 'sarod', name: 'Sarod', family: 'string', ragas: 'hindustani ragas' },
+        { id: 'santoor', name: 'Santoor', family: 'string', ragas: 'kashmiri, hindustani' },
+        { id: 'esraj', name: 'Esraj', family: 'string', ragas: 'bengali, hindustani' },
+        { id: 'bansuri', name: 'Bansuri (bamboo flute)', family: 'wind', ragas: 'all indian ragas' },
+        { id: 'shehnai', name: 'Shehnai', family: 'wind', ragas: 'hindustani, wedding music' },
+        { id: 'harmonium', name: 'Harmonium', family: 'keyboard', ragas: 'all indian ragas' },
+        { id: 'tanpura', name: 'Tanpura', family: 'drone', ragas: 'all indian ragas' },
+        { id: 'swarmandal', name: 'Swarmandal (harp)', family: 'string', ragas: 'hindustani' },
+        { id: 'gotuvadyam', name: 'Gotuvadyam', family: 'percussion', talas: 'kerala temple' },
+        { id: 'kuzhal', name: 'Kuzhal (kerala flute)', family: 'wind', ragas: 'kerala folk' },
+        { id: 'thalam', name: 'Thalam (kerala cymbals)', family: 'percussion', talas: 'kerala temple' },
+        { id: 'rudra_veena', name: 'Rudra Veena', family: 'string', ragas: 'hindustani, dhrupad' },
+        { id: 'chitraveena', name: 'Chitra Veena', family: 'string', ragas: 'carnatic slide veena' },
+        { id: 'ektara', name: 'Ektara', family: 'string', ragas: 'baul folk, one-string drone' },
+        { id: 'dotara', name: 'Dotara', family: 'string', ragas: 'bengali folk, two-string' },
+        { id: 'duggi', name: 'Duggi', family: 'percussion', talas: 'bengali baul folk' },
+        { id: 'khartal', name: 'Khartal', family: 'percussion', talas: 'rajasthan folk, wooden clappers' },
+        { id: 'daphli', name: 'Daphli (frame drum)', family: 'percussion', talas: 'rajasthan, gujarat folk' },
+        { id: 'chang', name: 'Chang', family: 'percussion', talas: 'kerala theyyam ritual' },
+        { id: 'm_addalam', name: 'Maddalam', family: 'percussion', talas: 'kerala temple, kathakali' },
+        { id: 'thappu', name: 'Thappu (kerala drum)', family: 'percussion', talas: 'kerala folk, theyyam' }
+    ],
+
+    /* ---------- 6. GLOBAL ACOUSTIC & ELECTRONIC ---------- */
+    globalInstruments: [
+        { id: 'acoustic_guitar', name: 'Acoustic Guitar', family: 'string' },
+        { id: 'electric_guitar', name: 'Electric Guitar', family: 'string' },
+        { id: 'bass_guitar', name: 'Bass Guitar', family: 'string' },
+        { id: 'piano', name: 'Piano', family: 'keyboard' },
+        { id: 'synth_pad', name: 'Synth Pad', family: 'electronic' },
+        { id: 'synth_lead', name: 'Synth Lead', family: 'electronic' },
+        { id: 'drum_machine', name: 'Drum Machine', family: 'electronic' },
+        { id: '808', name: '808 Bass', family: 'electronic' },
+        { id: 'strings_ensemble', name: 'String Ensemble', family: 'orchestral' },
+        { id: 'brass_section', name: 'Brass Section', family: 'orchestral' },
+        { id: 'woodwinds', name: 'Woodwinds', family: 'orchestral' },
+        { id: 'harpsichord', name: 'Harpsichord', family: 'keyboard' },
+        { id: 'celesta', name: 'Celesta', family: 'keyboard' },
+        { id: 'glockenspiel', name: 'Glockenspiel', family: 'percussion' },
+        { id: 'xylophone', name: 'Xylophone', family: 'percussion' },
+        { id: 'vibraphone', name: 'Vibraphone', family: 'percussion' },
+        { id: 'bagpipes', name: 'Bagpipes', family: 'wind' },
+        { id: 'accordion', name: 'Accordion', family: 'keyboard' },
+        { id: 'banjo', name: 'Banjo', family: 'string' },
+        { id: 'mandolin', name: 'Mandolin', family: 'string' },
+        { id: 'dobro', name: 'Dobro (resonator guitar)', family: 'string' },
+        { id: 'theremin', name: 'Theremin', family: 'electronic' },
+        { id: 'omnichord', name: 'Omnichord', family: 'electronic' },
+        { id: 'tape_effects', name: 'Tape Effects', family: 'electronic' },
+        { id: 'vinyl_crackle', name: 'Vinyl Crackle', family: 'electronic' }
+    ],
+
+    /* ---------- 7. TEMPO & BPM ---------- */
+    tempos: [
+        { id: 'largo', name: 'Largo', bpm: [40, 60], character: 'very slow, majestic' },
+        { id: 'adagio', name: 'Adagio', bpm: [66, 76], character: 'slow, serene' },
+        { id: 'andante', name: 'Andante', bpm: [76, 108], character: 'walking pace' },
+        { id: 'moderato', name: 'Moderato', bpm: [108, 120], character: 'moderate' },
+        { id: 'allegro', name: 'Allegro', bpm: [120, 156], character: 'fast, lively' },
+        { id: 'presto', name: 'Presto', bpm: [168, 200], character: 'very fast' },
+        { id: 'bpm_60_70', name: '60-70 BPM (slow burn)', bpm: [60, 70], character: 'hypnotic slow groove' },
+        { id: 'bpm_70_85', name: '70-85 BPM (mid-tempo)', bpm: [70, 85], character: 'laid-back groove' },
+        { id: 'bpm_85_100', name: '85-100 BPM (groove)', bpm: [85, 100], character: 'steady groove' },
+        { id: 'bpm_100_115', name: '100-115 BPM (upbeat)', bpm: [100, 115], character: 'energetic' },
+        { id: 'bpm_115_130', name: '115-130 BPM (dance)', bpm: [115, 130], character: 'dance floor' },
+        { id: 'bpm_130_150', name: '130-150 BPM (high energy)', bpm: [130, 150], character: 'intense energy' },
+        { id: 'bpm_150_plus', name: '150+ BPM (frantic)', bpm: [150, 200], character: 'frantic, intense' }
+    ],
+
+    /* ---------- 8. KEYS ---------- */
+    keys: [
+        'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B',
+        'C minor', 'C# minor', 'D minor', 'D# minor', 'E minor', 'F minor',
+        'F# minor', 'G minor', 'G# minor', 'A minor', 'A# minor', 'B minor'
+    ],
+
+    /* ---------- 9. SCALES ---------- */
+    scales: [
+        { id: 'major', name: 'Major (Ionian)', notes: 'C D E F G A B' },
+        { id: 'minor', name: 'Natural Minor (Aeolian)', notes: 'C D Eb F G Ab Bb' },
+        { id: 'harmonic_minor', name: 'Harmonic Minor', notes: 'C D Eb F G Ab B' },
+        { id: 'melodic_minor', name: 'Melodic Minor', notes: 'C D Eb F G A B' },
+        { id: 'dorian', name: 'Dorian', notes: 'C D Eb F G A Bb' },
+        { id: 'phrygian', name: 'Phrygian', notes: 'C Db Eb F G Ab Bb' },
+        { id: 'lydian', name: 'Lydian', notes: 'C D E F# G A B' },
+        { id: 'mixolydian', name: 'Mixolydian', notes: 'C D E F G A Bb' },
+        { id: 'locrian', name: 'Locrian', notes: 'C Db Eb F Gb Ab Bb' },
+        { id: 'pentatonic_major', name: 'Major Pentatonic', notes: 'C D E G A' },
+        { id: 'pentatonic_minor', name: 'Minor Pentatonic', notes: 'C Eb F G Bb' },
+        { id: 'blues', name: 'Blues Scale', notes: 'C Eb F F# G Bb' },
+        { id: 'whole_tone', name: 'Whole Tone', notes: 'C D E F# G# A#' },
+        { id: 'diminished', name: 'Diminished (Octatonic)', notes: 'C D Eb F Gb Ab A B' }
+    ],
+
+    /* ---------- 10. RAGAS (with Arohana/Avarohana) ---------- */
+    ragas: [
+        {
+            id: 'mohanam', name: 'Mohanam', type: 'carnatic',
+            arohana: 'S R2 G3 P N3 S\'', avarohana: 'S\' N3 P G3 R2 S',
+            notes: 'S R2 G3 P N3', character: 'pentatonic, bright, devotional',
+            phrases: ['S R2 G3', 'G3 P N3 S\'', 'N3 P G3 R2 S'],
+            timeTheor: 'any time', mood: 'devotional, peaceful'
+        },
+        {
+            id: 'shankarabharanam', name: 'Shankarabharanam', type: 'carnatic',
+            arohana: 'S R2 G3 P N3 S\'', avarohana: 'S\' N3 D2 P M1 G3 R2 S',
+            notes: 'S R2 G3 P M1 D2 N3', character: 'major-scale equivalent, majestic',
+            phrases: ['S R2 G3 P', 'P M1 G3 R2', 'D2 P M1 G3'],
+            timeTheor: 'any time', mood: 'majestic, divine'
+        },
+        {
+            id: 'kalyani', name: 'Kalyani', type: 'carnatic',
+            arohana: 'S R2 G3 P M2 D2 N3 S\'', avarohana: 'S\' N3 D2 P M2 G3 R2 S',
+            notes: 'S R2 G3 P M2 D2 N3', character: 'lydian equivalent, divine',
+            phrases: ['S R2 G3 P M2', 'M2 D2 N3 S\'', 'N3 D2 P M2 G3'],
+            timeTheor: 'any time', mood: 'auspicious, grand'
+        },
+        {
+            id: 'bhairavi', name: 'Bhairavi', type: 'carnatic',
+            arohana: 'S R1 G2 M1 P D1 N2 S\'', avarohana: 'S\' N2 D1 P M1 G2 R1 S',
+            notes: 'S R1 G2 M1 P D1 N2', character: 'all flat notes except Sa Pa, mourning',
+            phrases: ['S R1 G2', 'G2 M1 P D1', 'N2 S\' N2 D1'],
+            timeTheor: 'early morning', mood: 'devotional sorrow, compassion'
+        },
+        {
+            id: 'kapi', name: 'Kapi', type: 'carnatic',
+            arohana: 'S R1 G3 P N2 S\'', avarohana: 'S\' N2 D1 P M1 G3 R1 S',
+            notes: 'S R1 G3 M1 P D1 N2', character: 'pentatonic with komal notes, sentimental',
+            phrases: ['S R1 G3 P', 'P M1 G3 R1', 'D1 P M1 G3'],
+            timeTheor: 'evening', mood: 'longing, romantic'
+        },
+        {
+            id: 'himiri', name: 'Himsaghana', type: 'carnatic',
+            arohana: 'S R1 G3 P N2 S\'', avarohana: 'S\' N2 P G3 R1 S',
+            notes: 'S R1 G3 P N2', character: 'pentatonic, energetic',
+            phrases: ['S R1 G3 P N2', 'N2 P G3 R1 S'],
+            timeTheor: 'any time', mood: 'energetic, dance-like'
+        },
+        {
+            id: 'yaman', name: 'Yaman (Kalyan)', type: 'hindustani',
+            arohana: 'N R G M# D N S', avarohana: 'S N D P M# G R S',
+            notes: 'S R G M# P D N', character: 'evening raga, teevra Ma, royal',
+            phrases: ['N R G M#', 'M# P D N', 'D P M# G R'],
+            timeTheor: '6-9 PM', mood: 'royal, serene evening'
+        },
+        {
+            id: 'bhairava', name: 'Bhairava', type: 'hindustani',
+            arohana: 'S r G M P d N S', avarohana: 'S N d P M G r S',
+            notes: 'S r G M P d N', character: 'dawn raga, komal Re and Dha',
+            phrases: ['S r G M', 'M P d N', 'N S r G'],
+            timeTheor: '4-7 AM', mood: 'austere, morning devotion'
+        },
+        {
+            id: 'multani', name: 'Multani', type: 'hindustani',
+            arohana: 'S m G M d N S', avarohana: 'S N d P M G m S',
+            notes: 'S m G M P d N', character: 'both Ma notes, monsoon raga',
+            phrases: ['S m G M', 'M P d N', 'd P M G m'],
+            timeTheor: 'monsoon season', mood: 'longing, rain-soaked'
+        },
+        {
+            id: 'todi', name: 'Todi', type: 'hindustani',
+            arohana: 'S r g M# D N S', avarohana: 'S N D P M# g r S',
+            notes: 'S r g M# P D N', character: 'intense, dramatic, teevra Ma',
+            phrases: ['S r g M#', 'M# P D N', 'N D P M# g'],
+            timeTheor: 'late morning', mood: 'dramatic, intense'
+        },
+        {
+            id: 'puriya', name: 'Puriya Dhanashri', type: 'hindustani',
+            arohana: 'N r G M# D N S', avarohana: 'S N D P M# G r S',
+            notes: 'S r G M# P D N', character: 'complex, meditation-inducing',
+            phrases: ['N r G M#', 'M# D N S', 'N D P M# G'],
+            timeTheor: 'evening', mood: 'mystical, introspective'
+        },
+        {
+            id: 'desh', name: 'Desh', type: 'hindustani',
+            arohana: 'S R m P N S', avarohana: 'S N P m G R S',
+            notes: 'S R G m P D N', character: 'monsoon raga, komal Ma',
+            phrases: ['S R m P', 'P m G R', 'N P m G'],
+            timeTheor: 'monsoon', mood: 'yearning, rain memories'
+        },
+        {
+            id: 'bhoopali', name: 'Bhoopali', type: 'hindustani',
+            arohana: 'S R G P D S', avarohana: 'S D P G R S',
+            notes: 'S R G P D', character: 'pentatonic, folk-like, simple',
+            phrases: ['S R G P', 'G P D S', 'D P G R'],
+            timeTheor: 'any time', mood: 'simple, folk, rural'
+        },
+        {
+            id: 'jhinjhoti', name: 'Jhinjhoti', type: 'hindustani',
+            arohana: 'S R g M P d N S', avarohana: 'S N d P M g R S',
+            notes: 'S R g M P d N', character: 'pathos, komal Ga and Dha',
+            phrases: ['S R g M', 'M P d N', 'd P M g R'],
+            timeTheor: 'afternoon', mood: 'pathos, emotional depth'
+        },
+        {
+            id: 'gauda', name: 'Gauda Sarang', type: 'hindustani',
+            arohana: 'S R M P N S', avarohana: 'S N D P M G R S',
+            notes: 'S R G M P D N', character: 'monsoon, komal Ma and Dha',
+            phrases: ['S R M P', 'P M G R', 'N D P M'],
+            timeTheor: 'monsoon', mood: 'rainy melancholy'
+        },
+        {
+            id: 'madhyamavati', name: 'Madhyamavati', type: 'carnatic',
+            arohana: 'S R2 G3 P M1 N3 S\'', avarohana: 'S\' N3 D2 P M1 G3 R2 S',
+            notes: 'S R2 G3 P M1 D2 N3', character: 'carnatic ragam with shuddha Ma, devotional',
+            phrases: ['S R2 G3 P', 'P M1 G3 R2', 'M1 P D2 N3'],
+            timeTheor: 'any time', mood: 'devotional, peaceful'
+        },
+        {
+            id: 'hindolam', name: 'Hindolam', type: 'carnatic',
+            arohana: 'S G2 M1 D2 N2 S\'', avarohana: 'S\' N2 D2 M1 G2 S',
+            notes: 'S G2 M1 D2 N2', character: 'pentatonic, spring raga, playful',
+            phrases: ['S G2 M1 D2', 'D2 M1 G2 S', 'N2 S\' N2 D2'],
+            timeTheor: 'spring season', mood: 'playful, spring-like'
+        },
+        {
+            id: 'natabhairavi', name: 'Natabhairavi', type: 'carnatic',
+            arohana: 'S R2 G2 M1 P D1 N2 S\'', avarohana: 'S\' N2 D1 P M1 G2 R2 S',
+            notes: 'S R2 G2 M1 P D1 N2', character: 'natural minor equivalent, emotional depth',
+            phrases: ['S R2 G2 M1', 'M1 P D1 N2', 'N2 S\' N2 D1'],
+            timeTheor: 'any time', mood: 'emotional, deep pathos'
+        },
+        {
+            id: 'sahana', name: 'Sahana', type: 'carnatic',
+            arohana: 'S R1 G3 M1 P N2 S\'', avarohana: 'S\' N2 D1 P M1 G3 R1 S',
+            notes: 'S R1 G3 M1 P D1 N2', character: 'komal Re, devotional evening raga',
+            phrases: ['S R1 G3 M1', 'M1 P N2 S\'', 'D1 P M1 G3'],
+            timeTheor: 'evening', mood: 'devotional, evening peace'
+        },
+        {
+            id: 'charukeshi', name: 'Charukeshi', type: 'carnatic',
+            arohana: 'S R2 G3 M1 P D1 N2 S\'', avarohana: 'S\' N2 D1 P M1 G3 R2 S',
+            notes: 'S R2 G3 M1 P D1 N2', character: 'major scale with komal Dha, romantic',
+            phrases: ['S R2 G3 M1', 'M1 P D1 N2', 'N2 S\' N2 D1'],
+            timeTheor: 'any time', mood: 'romantic, gentle'
+        },
+        {
+            id: 'darbari', name: 'Darbari Kanada', type: 'hindustani',
+            arohana: 'S r G M P d N S', avarohana: 'S N D P M G r S',
+            notes: 'S r G M P D N', character: 'court raga, komal Re and Dha, majestic',
+            phrases: ['S r G M P', 'P M G r S', 'N D P M G'],
+            timeTheor: 'late night', mood: 'majestic, courtly'
+        },
+        {
+            id: 'malhar', name: 'Malhar (Megh Malhar)', type: 'hindustani',
+            arohana: 'S R M P N S', avarohana: 'S N D P M G R S',
+            notes: 'S R G M P D N', character: 'rain-called raga, komal Ma, monsoon summoning',
+            phrases: ['S R M P N', 'N P M G R', 'D P M G R'],
+            timeTheor: 'monsoon', mood: 'rain-summoning, earthy'
+        }
+    ],
+
+    /* ---------- 11. TALAS (Indian Rhythmic Cycles) ---------- */
+    talas: [
+        { id: 'adi', name: 'Adi Tala', beats: 8, subdivision: '4+4', description: 'the most common Carnatic tala', feel: 'steady, balanced' },
+        { id: 'rupaka', name: 'Rupaka Tala', beats: 6, subdivision: '3+3', description: 'start with beat on sam', feel: 'flowing' },
+        { id: 'misra_chapu', name: 'Misra Chapu', beats: 7, subdivision: '4+3', description: 'asymmetric, interesting', feel: 'syncopated' },
+        { id: 'khanda_chapu', name: 'Khanda Chapu', beats: 5, subdivision: '3+2', description: 'irregular, folk-like', feel: 'dance-like' },
+        { id: 'tisra_triputa', name: 'Tisra Triputa', beats: 7, subdivision: '4+3', description: 'complex carnatic', feel: 'intricate' },
+        { id: 'teenta', name: 'Teenta (Ektala)', beats: 12, subdivision: '4+4+4', description: 'extended cycle', feel: 'hypnotic' },
+        { id: 'jhampa', name: 'Jhampa Tala', beats: 10, subdivision: '2+2+6', description: 'asymmetric with pause', feel: 'pause-driven' },
+        { id: 'eka', name: 'Eka Tala', beats: 12, subdivision: '4+4+4', description: 'slow, meditative', feel: 'meditative' },
+        { id: 'khanchayati', name: 'Khanchayati', beats: 9, subdivision: '5+4', description: 'kerala temple rhythm', feel: 'ritualistic' },
+        { id: 'dimri', name: 'Dimri (kerala)', beats: 8, subdivision: '4+4', description: 'kerala temple percussion', feel: 'temple festival' },
+        { id: 'melam', name: 'Melam (kerala)', beats: 16, subdivision: '4+4+4+4', description: 'kerala temple ensemble rhythm', feel: 'grand procession' },
+        { id: 'panchari', name: 'Panchari Melam', beats: 20, subdivision: '5+5+5+5', description: 'kerala temple five-beat cycle', feel: 'ceremonial' },
+        { id: 'ekadasam', name: 'Ekadasam', beats: 11, subdivision: '6+5', description: 'kerala temple eleven beat', feel: 'processional' },
+        { id: 'naiba', name: 'Naiba', beats: 9, subdivision: '5+4', description: 'south indian folk', feel: 'folk dance' },
+        { id: 'adal', name: 'Adal (malabar)', beats: 8, subdivision: '4+4', description: 'malabar folk rhythm', feel: 'coastal folk' },
+        { id: 'oppana_beat', name: 'Oppana Beat', beats: 6, subdivision: '3+3', description: 'malabar wedding rhythm', feel: 'celebratory circle' },
+        { id: 'duff_mappila', name: 'Duff Mappila', beats: 8, subdivision: '4+4', description: 'mappila song accompaniment', feel: 'arabic-influenced' },
+        { id: 'teen_tala', name: 'Teen Tala (Hindustani)', beats: 16, subdivision: '4+4+4+4', description: 'the most common hindustani tala', feel: 'classical hindustani' },
+        { id: 'ektal_h', name: 'Ektal (Hindustani)', beats: 12, subdivision: '2+2+2+2+2+2', description: 'hindustani twelve beat', feel: 'slow classical' },
+        { id: 'jhaptal', name: 'Jhaptal', beats: 10, subdivision: '2+3+2+3', description: 'hindustani ten beat', feel: 'asymmetric classical' },
+        { id: 'rupak_h', name: 'Rupak (Hindustani)', beats: 7, subdivision: '3+2+2', description: 'hindustani seven beat', feel: 'flowing classical' },
+        { id: 'dadra', name: 'Dadra', beats: 6, subdivision: '3+3', description: 'light hindustani tala', feel: 'semi-classical, thumri' },
+        { id: 'keherwa', name: 'Keherwa', beats: 8, subdivision: '4+4', description: 'folk hindustani', feel: 'folk, filmi' },
+        { id: 'addha', name: 'Addha', beats: 8, subdivision: '4+4', description: 'light classical', feel: 'ghazal, thumri' },
+        { id: 'sultaani', name: 'Sultaani', beats: 14, subdivision: '7+7', description: 'complex hindustani', feel: 'intricate' },
+        { id: 'brahma', name: 'Brahma (kerala)', beats: 8, subdivision: '4+4', description: 'kerala temple brahma', feel: 'sacred procession' },
+        { id: 'vishnu', name: 'Vishnu (kerala)', beats: 10, subdivision: '5+5', description: 'kerala temple vishnu', feel: 'devotional' },
+        { id: 'shiva', name: 'Shiva (kerala)', beats: 12, subdivision: '4+4+4', description: 'kerala temple shiva', feel: 'intense devotion' }
+    ],
+
+    /* ---------- 12. GLOBAL GROOVES ---------- */
+    globalGrooves: [
+        { id: 'four_on_floor', name: 'Four-on-the-Floor', bpm: '120-130', description: 'kick on every beat', genres: ['edm', 'house', 'dance'] },
+        { id: 'boom_bap', name: 'Boom Bap', bpm: '85-95', description: 'classic hip-hop kick-snare', genres: ['hip-hop', 'lofi'] },
+        { id: 'trap', name: 'Trap Hi-Hats', bpm: '130-150', description: 'rapid hi-hat rolls', genres: ['trap', 'edm'] },
+        { id: 'dnb', name: 'Drum and Bass', bpm: '160-180', description: 'fast breakbeat', genres: ['dnb', 'jungle'] },
+        { id: 'dubstep', name: 'Dubstep Half-Time', bpm: '140 (70 felt)', description: 'half-time feel with heavy bass', genres: ['dubstep', 'bass'] },
+        { id: 'reggaeton', name: 'Reggaeton Dem Bow', bpm: '90-100', description: 'dembow rhythm', genres: ['reggaeton', 'latin'] },
+        { id: 'samba', name: 'Samba Batucada', bpm: '100-120', description: 'brazilian percussion ensemble', genres: ['samba', 'brazil'] },
+        { id: 'bossa', name: 'Bossa Nova', bpm: '120-140', description: 'smooth brazilian groove', genres: ['bossa nova', 'jazz'] },
+        { id: 'afrobeat', name: 'Afrobeat', bpm: '105-115', description: 'nigerian polyrhythmic groove', genres: ['afrobeats', 'highlife'] },
+        { id: 'highlife', name: 'Highlife Guitar', bpm: '110-120', description: 'ghanaian guitar-based', genres: ['highlife', 'afro'] },
+        { id: 'dhol', name: 'Dhol Beat (Bhangra)', bpm: '140-160', description: 'punjabi dhol pattern', genres: ['bhangra', 'punjabi'] },
+        { id: 'garba', name: 'Garba Beat', bpm: '140-150', description: 'gujarati garba clapping', genres: ['garba', 'gujarati'] },
+        { id: 'qawwali_beat', name: 'Qawwali Rhythm', bpm: '100-120', description: 'sufi devotional clapping', genres: ['qawwali', 'sufi'] },
+        { id: 'waltz', name: 'Waltz 3/4', bpm: '90-120', description: 'classical waltz feel', genres: ['classical', 'ballroom'] },
+        { id: 'swing', name: 'Swing Shuffle', bpm: '120-140', description: 'jazz swing feel', genres: ['jazz', 'swing'] },
+        { id: 'halftime', name: 'Half-Time Trap', bpm: '140 (70 felt)', description: 'slow heavy trap', genres: ['trap', 'hip-hop'] },
+        { id: 'breakbeat', name: 'Breakbeat', bpm: '160-175', description: 'amen-style break', genres: ['breakbeat', 'jungle'] },
+        { id: 'garage', name: 'UK Garage', bpm: '130-140', description: '2-step garage shuffle', genres: ['garage', 'uk'] },
+        { id: 'future_bass', name: 'Future Bass', bpm: '140-150', description: 'emotional edm drops', genres: ['future bass', 'edm'] },
+        { id: 'vaporwave', name: 'Vaporwave', bpm: '70-90', description: 'slowed nostalgic sample', genres: ['vaporwave', 'chill'] }
+    ],
+
+    /* ---------- 13. PRODUCTION TECHNIQUES ---------- */
+    production: [
+        { id: 'sidechain', name: 'Sidechain Compression', description: 'pumping effect, kick ducking' },
+        { id: 'reverb_large', name: 'Large Hall Reverb', description: 'spacious, ambient tail' },
+        { id: 'reverb_plate', name: 'Plate Reverb', description: 'bright, metallic tail' },
+        { id: 'delay_dot', name: 'Dotted Eighth Delay', description: 'rhythmic echo' },
+        { id: 'delay_pingpong', name: 'Ping-Pong Delay', description: 'stereo alternating echo' },
+        { id: 'distortion_tape', name: 'Tape Saturation', description: 'warm analog distortion' },
+        { id: 'distortion_overdrive', name: 'Tube Overdrive', description: 'guitar amp warmth' },
+        { id: 'distortion_fuzz', name: 'Fuzz Distortion', description: 'raw, aggressive' },
+        { id: 'chorus_wide', name: 'Wide Chorus', description: 'thick, lush widening' },
+        { id: 'flanger', name: 'Flanger', description: 'jet-like sweeping' },
+        { id: 'phaser', name: 'Phaser', description: 'swirling modulation' },
+        { id: 'bitcrush', name: 'Bitcrusher', description: 'lo-fi digital degradation' },
+        { id: 'granular', name: 'Granular Synthesis', description: 'cloud-like textures' },
+        { id: 'vocoder', name: 'Vocoder', description: 'robotic talk-box effect' },
+        { id: 'autotune', name: 'Hard Autotune', description: 'robotic pitch correction' },
+        { id: 'autotune_natural', name: 'Natural Tuning', description: 'subtle pitch correction' },
+        { id: 'gated_reverb', name: 'Gated Reverb 80s', description: 'dramatic 80s snare' },
+        { id: 'tape_stop', name: 'Tape Stop', description: 'record stopping effect' },
+        { id: 'reverse_reverb', name: 'Reverse Reverb', description: 'swell before hit' },
+        { id: 'filter_sweep', name: 'Filter Sweep', description: 'opening/closing filter' },
+        { id: 'resonance_high', name: 'High Resonance', description: 'accentuated frequencies' },
+        { id: 'lofi_warm', name: 'Lo-Fi Warmth', description: 'vintage, imperfect charm' },
+        { id: 'cinematic_orchestra', name: 'Cinematic Orchestra', description: 'hollywood style layering' },
+        { id: 'spectrum_wide', name: 'Wide Stereo Field', description: 'expansive stereo imaging' },
+        { id: 'mono_compat', name: 'Mono Compatible', description: 'checks mono playback' }
+    ],
+
+    /* ---------- 14. ERAS & DECADES ---------- */
+    eras: [
+        { id: 'ancient', name: 'Ancient / Vedic', years: 'before 500 CE', character: 'monophonic chant, natural instruments' },
+        { id: 'medieval', name: 'Medieval / Bhakti', years: '500-1500 CE', character: 'devotional, temple-based' },
+        { id: 'mughal', name: 'Mughal Era', years: '1500-1800', character: 'persian influence, court music' },
+        { id: 'company', name: 'Company Style', years: '1800-1850', character: 'theatre music, colonial fusion' },
+        { id: '78rpm', name: '78 RPM Era', years: '1900-1940', character: 'early recordings, gramophone' },
+        { id: 'gold_50s', name: 'Golden 50s', years: '1950-1959', character: 'classic filmi, orchestral' },
+        { id: 'beat_60s', name: 'Beat 60s', years: '1960-1969', character: 'rock explosion, electric instruments' },
+        { id: 'disco_70s', name: 'Disco 70s', years: '1970-1979', character: 'dance floor, synthesizers' },
+        { id: 'hiphop_80s', name: 'Hip-Hop 80s', years: '1980-1989', character: 'drum machines, sampling' },
+        { id: 'grunge_90s', name: 'Grunge 90s', years: '1990-1999', character: 'raw guitars, alternative' },
+        { id: 'edm_2000', name: 'EDM 2000s', years: '2000-2009', character: 'digital production, auto-tune' },
+        { id: 'streaming_2010', name: 'Streaming 2010s', years: '2010-2019', character: 'playlist-ready, loud masters' },
+        { id: 'tiktok_2020', name: 'TikTok 2020s', years: '2020-present', character: 'short-form, catchy hooks' },
+        { id: 'timeless', name: 'Timeless / Classical', years: 'all eras', character: 'traditional, beyond time' }
+    ],
+
+    /* ---------- 15. FUSION COMBINATIONS ---------- */
+    fusionTypes: [
+        { id: 'indo_jazz', name: 'Indo-Jazz Fusion', elements: ['carnatic', 'jazz improvisation'] },
+        { id: 'indo_rock', name: 'Indian Rock Fusion', elements: ['ragas', 'electric guitars', 'drums'] },
+        { id: 'indo_edm', name: 'Indian EDM Fusion', elements: ['talas', 'four-on-floor', 'synths'] },
+        { id: 'indo_hiphop', name: 'Indian Hip-Hop', elements: ['desi rap', 'beats', 'raga samples'] },
+        { id: 'kerala_jazz', name: 'Kerala Jazz Fusion', elements: ['malayalam', 'jazz harmony', 'mridangam'] },
+        { id: 'malabar_reggae', name: 'Malabar Reggae', elements: ['mappila', 'reggae offbeat', 'edakka'] },
+        { id: 'carnatic_metal', name: 'Carnatic Metal', elements: ['ragas', 'distorted guitars', 'blast beats'] },
+        { id: 'bhangra_dnb', name: 'Bhangra Drum & Bass', elements: ['dhol', 'dnb breakbeats'] },
+        { id: 'qawwali_ambient', name: 'Qawwali Ambient', elements: ['sufi chants', 'drone textures'] },
+        { id: 'theyyam_techno', name: 'Theyyam Techno', elements: ['ritual chants', 'techno beats'] },
+        { id: 'classical_trap', name: 'Classical Trap', elements: ['ragas', 'trap hi-hats', '808'] },
+        { id: 'folk_electronic', name: 'Folk Electronic', elements: ['traditional melodies', 'synth pads'] },
+        { id: 'orchestral_808', name: 'Orchestral 808', elements: ['strings', '808 bass', 'epic drums'] },
+        { id: 'acoustic_electronic', name: 'Acoustic-Electronic Blend', elements: ['natural instruments', 'electronic textures'] },
+        { id: 'ragtime_ragas', name: 'Ragtime-Raga', elements: ['syncopated piano', 'indian scales'] }
+    ],
+
+    /* ---------- 16. NEGATIVE PROMPTS / EXCLUSIONS ---------- */
+    negativePrompts: [
+        'lyrics', 'words', 'singing words', 'vocal melody with lyrics',
+        'narrative', 'storytelling through voice', 'poetry', 'spoken word',
+        'inaudible', 'muffled', 'low quality', 'distorted audio',
+        'clipping', 'digital artifacts', 'noise', 'hiss',
+        'monotonous', 'repetitive single note', 'no variation',
+        'off-key', 'wrong notes', 'dissonant clashing',
+        'bad rhythm', 'timing errors', 'rushed', 'dragging',
+        'cheap production', 'amateur recording', 'lo-fi noise floor',
+        'computerized vocals', 'obvious editing', 'cut and paste',
+        'wrong instrumentation', 'inappropriate instruments',
+        'cultural insensitivity', 'stereotypical', 'offensive'
+    ],
+
+    /* ---------- 17. MELODY & MOTIF PATTERNS ---------- */
+    melodyPatterns: [
+        { id: 'ascending_scale', name: 'Ascending Scale Run', description: 'note-by-note upward movement' },
+        { id: 'descending_scale', name: 'Descending Scale Run', description: 'note-by-note downward movement' },
+        { id: 'arpeggio', name: 'Arpeggiated Chord', description: 'broken chord tones' },
+        { id: 'turn_motif', name: 'Turn Motif', description: 'upper-lower neighbor ornament' },
+        { id: 'mordent', name: 'Mordent', description: 'rapid main-upper-main' },
+        { id: 'trill', name: 'Trill', description: 'rapid alternation of two notes' },
+        { id: 'slide_meend', name: 'Meend (Slide)', description: 'smooth pitch glide between notes' },
+        { id: 'gamak', name: 'Gamak (Oscillation)', description: 'rapid oscillation around a note' },
+        { id: 'murki', name: 'Murki (Rapid run)', description: 'fast ornamental passage' },
+        { id: 'kirtan_call', name: 'Kirtan Call-Response', description: 'call and response phrasing' },
+        { id: 'repetitive_hook', name: 'Repetitive Hook', description: 'memorable repeated motif' },
+        { id: 'evolving_motif', name: 'Evolving Motif', description: 'motif transforms throughout' },
+        { id: 'call_response', name: 'Call and Response', description: 'alternating phrases' },
+        { id: 'unison_octave', name: 'Unison/Octave Doubling', description: 'instruments play same melody' },
+        { id: 'counter_melody', name: 'Counter-Melody', description: 'secondary independent melody' },
+        { id: 'sequence', name: 'Melodic Sequence', description: 'motif repeated at different pitch' },
+        { id: 'imitation', name: 'Imitative Counterpoint', description: 'instruments echo each other' },
+        { id: 'question_answer', name: 'Question-Answer Phrase', description: 'rising then falling phrase pair' }
+    ],
+
+    /* ---------- 18. BASSLINES & BASS PATTERNS ---------- */
+    bassPatterns: [
+        { id: 'root_fifth', name: 'Root-Fifth Bass', description: 'simple root and fifth alternation' },
+        { id: 'walking', name: 'Walking Bassline', description: 'quarter notes moving stepwise' },
+        { id: 'syncopated', name: 'Syncopated Bass', description: 'off-beat emphasis' },
+        { id: '808_slide', name: '808 Slide Bass', description: 'gliding 808 bass notes' },
+        { id: 'sub_bass', name: 'Sub Bass Fundamental', description: 'deep sine wave foundation' },
+        { id: 'reese', name: 'Reese Bass', description: 'detuned saw bass (dubstep)' },
+        { id: 'acid', name: 'Acid Bassline', description: 'resonant filtered saw (techno)' },
+        { id: 'piano_stride', name: 'Stride Piano Bass', description: 'alternating bass-chord jazz' },
+        { id: 'pick_up', name: 'Pick-Up Bass Run', description: 'leading into chord change' },
+        { id: 'pedal_point', name: 'Pedal Point Bass', description: 'sustained single bass note' },
+        { id: 'call_response_bass', name: 'Call-Response Bass', description: 'bass answers melody phrases' },
+        { id: 'octave_jump', name: 'Octave Jump Bass', description: 'alternating low and high bass' },
+        { id: 'funk_groove', name: 'Funk Groove Bass', description: 'syncopated slap-style' },
+        { id: 'doo_wop', name: 'Doo-Wop Walking', description: 'classic 50s bass movement' }
+    ],
+
+    /* ---------- 19. DRUM & PERCUSSION PATTERNS ---------- */
+    drumPatterns: [
+        { id: 'rock_basic', name: 'Basic Rock Beat', description: 'kick on 1,3 snare on 2,4' },
+        { id: 'four_floor', name: 'Four-on-the-Floor', description: 'kick on every quarter note' },
+        { id: 'breakbeat_amen', name: 'Amen Break', description: 'classic breakbeat sample pattern' },
+        { id: 'boom_bap_pattern', name: 'Boom Bap Pattern', description: 'dusty hip-hop kick-snare' },
+        { id: 'trap_roll', name: 'Trap Hi-Hat Roll', description: 'rapid 32nd note hi-hats' },
+        { id: 'dnb_pattern', name: 'Drum & Bass Pattern', description: 'fast amen-style break' },
+        { id: 'half_time', name: 'Half-Time Trap', description: 'snare on beat 3 only' },
+        { id: 'dembow', name: 'Dembow Rhythm', description: 'reggaeton three-hit pattern' },
+        { id: 'afrobeat_pattern', name: 'Afrobeat Pattern', description: 'interlocking polyrhythms' },
+        { id: 'bhangra_dhol', name: 'Bhangra Dhol Pattern', description: 'dhol rhythmic excitation' },
+        { id: 'garba_clap', name: 'Garba Clap Pattern', description: 'gujarati hand clap cycle' },
+        { id: 'qawwali_clap', name: 'Qawwali Clap', description: 'sufi devotional clapping' },
+        { id: 'mridangam_sollu', name: 'Mridangam Sollu', description: 'carnatic rhythmic syllables' },
+        { id: 'chenda_pattern', name: 'Chenda Pattern', description: 'kerala temple drum pattern' },
+        { id: 'tabla_theka', name: 'Tabla Theka', description: 'hindustani foundational rhythm' },
+        { id: 'ghatam_pattern', name: 'Ghatam Pattern', description: 'clay pot percussion' },
+        { id: 'kanjira_pattern', name: 'Kanjira Pattern', description: 'frame drum fills' },
+        { id: 'brush_swing', name: 'Brush Swing', description: 'jazz brush cymbal swing' },
+        { id: 'march_snare', name: 'March Snare Roll', description: 'military style snare' },
+        { id: 'tribal_drums', name: 'Tribal Drum Circle', description: 'organic polyrhythmic drums' }
+    ],
+
+    /* ---------- 20. INSTRUMENT PLAYING TECHNIQUES ---------- */
+    playingTechniques: [
+        { id: 'legato', name: 'Legato', description: 'smooth connected notes' },
+        { id: 'staccato', name: 'Staccato', description: 'short detached notes' },
+        { id: 'marcato', name: 'Marcato', description: 'accented, marked notes' },
+        { id: 'sfortzando', name: 'Sfortzando', description: 'sudden strong accent' },
+        { id: 'pizzicato', name: 'Pizzicato', description: 'plucked strings' },
+        { id: 'arco', name: 'Arco', description: 'bowed strings' },
+        { id: 'tremolo', name: 'Tremolo', description: 'rapid repetition same note' },
+        { id: 'vibrato_wide', name: 'Wide Vibrato', description: 'broad pitch oscillation' },
+        { id: 'vibrato_narrow', name: 'Narrow Vibrato', description: 'subtle pitch oscillation' },
+        { id: 'slide_guitar', name: 'Slide Guitar', description: 'bottleneck slide playing' },
+        { id: 'hammer_on', name: 'Hammer-On', description: 'finger induction technique' },
+        { id: 'pull_off', name: 'Pull-Off', description: 'finger removal technique' },
+        { id: 'tapping', name: 'Two-Hand Tapping', description: 'virtuoso guitar technique' },
+        { id: 'strum_fast', name: 'Fast Strumming', description: 'rapid strum patterns' },
+        { id: 'fingerpick', name: 'Fingerpicking', description: 'individual string plucking' },
+        { id: 'bowed_cymbals', name: 'Bowed Cymbals', description: 'ethereal bowed percussion' },
+        { id: 'prepared_piano', name: 'Prepared Piano', description: 'objects on strings' },
+        { id: 'circular_breathing', name: 'Circular Breathing', description: 'continuous wind sound' },
+        { id: 'multiphonics', name: 'Multiphonics', description: 'multiple simultaneous pitches' },
+        { id: 'overtone_singing', name: 'Overtone Singing', description: 'harmonic singing technique' }
+    ],
+
+    /* ---------- 21. VOCAL HARMONY & LAYERING ---------- */
+    vocalTechniques: [
+        { id: 'a_capella', name: 'A Cappella', description: 'voice only, no instruments' },
+        { id: 'doo_wop', name: 'Doo-Wop Harmony', description: '50s style vocal harmony' },
+        { id: 'barbershop', name: 'Barbershop Quartet', description: 'four-part close harmony' },
+        { id: 'gospel', name: 'Gospel Choir', description: 'call-response gospel choir' },
+        { id: 'operatic', name: 'Operatic Layering', description: 'classical trained voices' },
+        { id: 'whisper_choir', name: 'Whisper Choir', description: 'breathy layered whispers' },
+        { id: 'chant_monks', name: 'Monastic Chant', description: 'slow sacred chant voices' },
+        { id: 'yodel', name: 'Yodeling', description: 'rapid register flipping' },
+        { id: 'throat_singing', name: 'Throat Singing', description: 'tuvian-style overtone singing' },
+        { id: 'vocal_percussion', name: 'Vocal Percussion', description: 'beatboxing elements' },
+        { id: 'vocal_chops', name: 'Vocal Chops', description: 'rhythmic vocal samples' },
+        { id: 'stacked_harmony', name: 'Stacked Harmony', description: 'multiple harmony layers' },
+        { id: 'call_response_vocals', name: 'Call-Response Vocals', description: 'leader and group response' },
+        { id: 'ad_libs', name: 'Ad-Lib Layers', description: 'improvised vocal fillers' },
+        { id: 'hocketing', name: 'Hocketing', description: 'interlocking vocal fragments' },
+        { id: 'formant_shift', name: 'Formant Shifting', description: 'vocal timbre transformation' },
+        { id: 'granular_voice', name: 'Granular Voice', description: 'sliced vocal textures' },
+        { id: 'reverse_vocals', name: 'Reverse Vocals', description: 'backwards vocal phrases' }
+    ],
+
+    /* ---------- 22. INTRODUCTIONS & ENDINGS ---------- */
+    structures: [
+        { id: 'slow_burn_intro', name: 'Slow Burn Intro', description: 'gradually building atmosphere' },
+        { id: 'drum_intro', name: 'Drum-Only Intro', description: 'percussion establishes rhythm' },
+        { id: 'vocal_hum_intro', name: 'Vocal Hum Intro', description: 'wordless vocal warmup' },
+        { id: 'ambient_intro', name: 'Ambient Intro', description: 'atmospheric pads first' },
+        { id: 'a_capella_intro', name: 'A Cappella Intro', description: 'voices establish key' },
+        { id: 'sudden_drop', name: 'Sudden Drop', description: 'abrupt full arrangement entry' },
+        { id: 'breakdown_build', name: 'Breakdown-Build', description: 'strip down then build up' },
+        { id: 'call_intro', name: 'Instrumental Call', description: 'lead instrument introduces theme' },
+        { id: 'fade_in', name: 'Fade-In Entry', description: 'gradual volume increase' },
+        { id: 'hard_stop_ending', name: 'Hard Stop Ending', description: 'abrupt cut to silence' },
+        { id: 'fade_out_ending', name: 'Fade-Out Ending', description: 'gradual volume decrease' },
+        { id: 'outro_solo', name: 'Outro Solo', description: 'instrumental showcase ending' },
+        { id: 'vocal_tag_ending', name: 'Vocal Tag Ending', description: 'memorable vocal hook repeat' },
+        { id: 'ritardando_ending', name: 'Ritardando Ending', description: 'gradually slowing conclusion' },
+        { id: 'coda_extend', name: 'Extended Coda', description: 'additional concluding section' },
+        { id: 'circle_back', name: 'Circle Back', description: 'return to opening motif' },
+        { id: 'dramatic_final_hit', name: 'Dramatic Final Hit', description: 'powerful last chord' }
+    ],
+
+    /* ---------- 23. EMOTIONAL JOURNEYS / INSTRUMENTAL ARCS ---------- */
+    emotionalArcs: [
+        { id: 'rising_action', name: 'Rising Action', description: 'tension builds gradually' },
+        { id: 'falling_action', name: 'Falling Action', description: 'tension releases gradually' },
+        { id: 'climax_peak', name: 'Climax Peak', description: 'maximum emotional intensity' },
+        { id: 'calm_after', name: 'Calm After Storm', description: 'resolution and peace' },
+        { id: 'journey_home', name: 'Journey Home', description: 'return to origin theme' },
+        { id: 'dual_personality', name: 'Dual Personality', description: 'contrasting emotional sections' },
+        { id: 'obsession', name: 'Obsession Build', description: 'increasing fixation intensity' },
+        { id: 'release_catharsis', name: 'Cathartic Release', description: 'emotional purge and relief' },
+        { id: 'hope_dawn', name: 'Hope at Dawn', description: 'optimism emerging' },
+        { id: 'despair_deep', name: 'Deep Despair', description: 'maximum emotional low' },
+        { id: 'transformation', name: 'Transformation Arc', description: 'music evolves significantly' },
+        { id: 'cyclical_return', name: 'Cyclical Return', description: 'ends where it began' },
+        { id: 'epic_quest', name: 'Epic Quest', description: 'heroic journey arc' },
+        { id: 'intimate_moment', name: 'Intimate Moment', description: 'private emotional disclosure' },
+        { id: 'collective_celebration', name: 'Collective Celebration', description: 'shared joy and unity' }
+    ],
+
+    /* ---------- 24. CINEMATIC SCENES & SITUATIONS ---------- */
+    cinematicScenes: [
+        { id: 'temple_dawn', name: 'Temple at Dawn', description: 'morning prayers, incense, bells' },
+        { id: 'backwater_boat', name: 'Backwater Boat Journey', description: 'kerala canals, peaceful drift' },
+        { id: 'monsoon_rain', name: 'Monsoon Rain Scene', description: 'heavy rain, earthy drums' },
+        { id: 'wedding_procession', name: 'Wedding Procession', description: 'celebratory entrance music' },
+        { id: 'festival_night', name: 'Festival Night', description: 'lights, crowds, joy' },
+        { id: 'desert_ride', name: 'Desert Ride', description: 'vast open spaces, wind' },
+        { id: 'mountain_climb', name: 'Mountain Climb', description: 'epic ascent, determination' },
+        { id: 'ocean_waves', name: 'Ocean Waves', description: 'rhythmic surf, meditative' },
+        { id: 'market_bustle', name: 'Market Bustle', description: 'busy street, vendor calls' },
+        { id: 'rainy_cafe', name: 'Rainy Cafe', description: 'intimate, cozy atmosphere' },
+        { id: 'space_journey', name: 'Space Journey', description: 'cosmic, otherworldly' },
+        { id: 'ancient_battle', name: 'Ancient Battle', description: 'epic warfare, drums of war' },
+        { id: 'romantic_dinner', name: 'Romantic Dinner', description: 'intimate, soft lighting' },
+        { id: 'dance_floor', name: 'Dance Floor', description: 'club energy, dancing' },
+        { id: 'funeral_procession', name: 'Funeral Procession', description: 'solemn, respectful' },
+        { id: 'harvest_festival', name: 'Harvest Festival', description: 'agrarian celebration' },
+        { id: 'train_journey', name: 'Train Journey', description: 'rhythmic motion, countryside' },
+        { id: 'city_night', name: 'City at Night', description: 'urban lights, neon glow' },
+        { id: 'forest_mystic', name: 'Mystic Forest', description: 'enchanted woods, mysteries' },
+        { id: 'coronation', name: 'Coronation Scene', description: 'majestic, royal ceremony' }
+    ],
+
+    /* ---------- 25. SEASONS, WEATHER & TIME OF DAY ---------- */
+    seasonsWeather: [
+        { id: 'spring_bloom', name: 'Spring Bloom', description: 'new life, renewal, flowers' },
+        { id: 'summer_heat', name: 'Summer Heat', description: 'intense warmth, drought' },
+        { id: 'monsoon_rain', name: 'Monsoon Rain', description: 'heavy seasonal rain, earthy' },
+        { id: 'autumn_leaves', name: 'Autumn Leaves', description: 'falling colors, melancholy' },
+        { id: 'winter_snow', name: 'Winter Snow', description: 'cold, stillness, silence' },
+        { id: 'dawn_breeze', name: 'Dawn Breeze', description: 'early morning freshness' },
+        { id: 'noon_sun', name: 'High Noon Sun', description: 'maximum light, heat' },
+        { id: 'sunset_glow', name: 'Sunset Glow', description: 'golden hour, warm colors' },
+        { id: 'moonlit_night', name: 'Moonlit Night', description: 'silver light, dreams' },
+        { id: 'storm_thunder', name: 'Storm & Thunder', description: 'dramatic weather, intensity' },
+        { id: 'fog_misty', name: 'Misty Fog', description: 'obscured, mysterious' },
+        { id: 'clear_skies', name: 'Clear Skies', description: 'open, unlimited, free' },
+        { id: 'desert_wind', name: 'Desert Wind', description: 'dry, sweeping, vast' },
+        { id: 'ocean_breeze', name: 'Ocean Breeze', description: 'salt air, coastal calm' },
+        { id: 'mountain_cold', name: 'Mountain Cold', description: 'high altitude chill' }
+    ],
+
+    /* ---------- 26. FESTIVALS & CELEBRATIONS ---------- */
+    festivals: [
+        { id: 'onam', name: 'Onam (Kerala)', description: 'harvest festival, boat races, pookalam' },
+        { id: 'vishu', name: 'Vishu (Kerala)', description: 'malayalam new year, kinezhana' },
+        { id: 'thiruvathira', name: 'Thiruvathira', description: 'kerala women festival dance' },
+        { id: 'pooram', name: 'Pooram Festival', description: 'kerala temple festival, elephants' },
+        { id: 'theyyam_fest', name: 'Theyyam Festival', description: 'kerala ritual performance art' },
+        { id: 'oppa_night', name: 'Oppana Night', description: 'malabar wedding celebration' },
+        { id: 'ramzan', name: 'Ramzan / Eid', description: 'islamic festival of breaking fast' },
+        { id: 'diwali', name: 'Diwali', description: 'festival of lights' },
+        { id: 'holi', name: 'Holi', description: 'festival of colors' },
+        { id: 'durga_puja', name: 'Durga Puja', description: 'bengali goddess celebration' },
+        { id: 'pongal', name: 'Pongal', description: 'tamil harvest festival' },
+        { id: 'ugadi', name: 'Ugadi', description: 'telugu+kannada new year' },
+        { id: 'navaratri', name: 'Navaratri', description: 'nine nights of divine feminine' },
+        { id: 'ganesh_chaturthi', name: 'Ganesh Chaturthi', description: 'lord ganesha birthday' },
+        { id: 'christmas', name: 'Christmas', description: 'winter holiday celebration' },
+        { id: 'new_year', name: 'New Year Eve', description: 'midnight countdown celebration' },
+        { id: 'independence', name: 'Independence Day', description: 'national freedom celebration' },
+        { id: 'kathakali', name: 'Kathakali Performance', description: 'kerala classical dance drama' }
+    ],
+
+    /* ---------- 27. PROSODY & PHRASING (Structural Meter Only) ---------- */
+    prosody: [
+        { id: 'iambic', name: 'Iambic Flow', description: 'da-DUM da-DUM rhythmic pulse' },
+        { id: 'trochaic', name: 'Trochaic Flow', description: 'DUM-da DUM-da strong-weak' },
+        { id: 'dactylic', name: 'Dactylic Flow', description: 'DUM-da-da DUM-da-da' },
+        { id: 'anapestic', name: 'Anapestic Flow', description: 'da-da-DUM da-da-DUM' },
+        { id: 'free_verse', name: 'Free Form Phrasing', description: 'no strict meter, organic' },
+        { id: 'syllabic_count', name: 'Syllabic Count', description: 'fixed syllable per line structure' },
+        { id: 'mora_count', name: 'Mora Count', description: 'weight-based rhythmic units' },
+        { id: 'stress_pattern', name: 'Stress Pattern Emphasis', description: 'accented syllable placement' },
+        { id: 'pause_dramatic', name: 'Dramatic Pause', description: 'strategic silence for effect' },
+        { id: 'breath_phrasing', name: 'Breath-Based Phrasing', description: 'phrases follow natural breath' },
+        { id: 'call_response_meter', name: 'Call-Response Meter', description: 'alternating rhythmic roles' },
+        { id: 'overlapping_phrases', name: 'Overlapping Phrases', description: 'layered rhythmic entries' },
+        { id: 'strophic_repeat', name: 'Strophic Repeat', description: 'same music, repeated structure' },
+        { id: 'through_composed', name: 'Through-Composed', description: 'continuous evolving form' },
+        { id: 'refrain_structure', name: 'Refrain Structure', description: 'recurring central section' }
+    ],
+
+    /* ---------- 28. COMPATIBILITY & CONFLICT RULES ---------- */
+    compatibilityRules: [
+        { id: 'raga_time_rule', type: 'warning', rule: 'Some ragas have traditional time restrictions (e.g., Bhairava = dawn, Yaman = evening). Breaking these creates "inauthentic" feel but can be intentionally fusion.' },
+        { id: 'tala_tempo_rule', type: 'info', rule: 'Complex talas (7, 9, 11 beats) work best at moderate tempos (80-120 BPM). Very fast tempos obscure tala structure.' },
+        { id: 'kerala_mappila_arabic', type: 'info', rule: 'Malabar/Mappila music traditionally uses Arabic musical influence. Combining with pure Western pop may clash culturally.' },
+        { id: 'carnatic_hindustani_mix', type: 'info', rule: 'Carnatic (South) and Hindustani (North) classical traditions have distinct ornamental styles. Fusion works but requires careful voice leading.' },
+        { id: 'drone_key_conflict', type: 'error', rule: 'Tanpura drone must match the raga Sa (tonic). Mismatched drone creates dissonance.' },
+        { id: 'percussion_density', type: 'warning', rule: 'Too many percussion layers (5+) can muddy the mix. Limit to 3-4 complementary percussion instruments.' },
+        { id: 'vocal_range_ragas', type: 'info', rule: 'Some ragas have wide ranges (3+ octaves) unsuitable for casual vocals. Stick to narrow-range ragas for vocal leads.' },
+        { id: 'electronic_traditional', type: 'info', rule: 'Heavy electronic processing (distortion, bitcrush) on traditional acoustic instruments can destroy their character. Use subtly.' },
+        { id: 'tempo_rage_mismatch', type: 'warning', rule: 'Very fast tempos (150+ BPM) with slow ragas (e.g., Bhairavi) create jarring contrast unless intentional fusion.' },
+        { id: 'negative_key_clash', type: 'error', rule: 'Excluding a key while including a raga that requires it creates conflict. Check raga notes against key signature.' }
+    ]
+};
+
+/* Export for use in inline script */
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = MUSIC_DB;
+}
+
+/* =========================================================================
+   RagaFusion Studio — Core Engine & UI Logic
+   MUSIC_DB is defined inline above
+   Guardrails: NO lyrics, NO audio playback, NO auth, fully client-side
+   ========================================================================= */
+
+'use strict';
+
+/* =========================================================================
+   MUSICOLOGY RULE ENGINE
+   ========================================================================= */
+
+const RuleEngine = {
+
+    /* ---------- Utility: random pick ---------- */
+    pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    },
+
+    pickN(arr, n) {
+        const shuffled = [...arr].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, n);
+    },
+
+    /* ---------- Slot-based schema: Rule of Three ---------- */
+    buildThreeLayers(state) {
+        const rhythmDriver = this.buildRhythmDriver(state);
+        const melodicLead = this.buildMelodicLead(state);
+        const harmonicBed = this.buildHarmonicBed(state);
+        return { rhythmDriver, melodicLead, harmonicBed };
+    },
+
+    buildRhythmDriver(state) {
+        const tala = state.tala?.value || this.pick(MUSIC_DB.talas);
+        const groove = state.beats?.value || this.pick(MUSIC_DB.globalGrooves);
+        const drums = state.drums?.value || this.pick(MUSIC_DB.drumPatterns);
+        const tempo = state.tempo?.value || this.pick(MUSIC_DB.tempos);
+        const tempoStr = tempo.bpm ? `${tempo.bpm[0]}-${tempo.bpm[1]} BPM` : tempo.name;
+        return `${tala.name} (${tala.beats} beats, ${tala.subdivision}) driven by ${drums.name.toLowerCase()} with ${groove.name.toLowerCase()} feel at ${tempoStr}`;
+    },
+
+    buildMelodicLead(state) {
+        const raga = state.raga?.value || this.pick(MUSIC_DB.ragas);
+        const stringWinds = MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind');
+        const instrument = state.leadInstrument?.value || this.pick(stringWinds);
+        const motif = state.melody?.value || this.pick(MUSIC_DB.melodyPatterns);
+        return `${instrument.name} playing raga ${raga.name} (${raga.arohana} / ${raga.avarohana}) with ${motif.name.toLowerCase()} articulation`;
+    },
+
+    buildHarmonicBed(state) {
+        const key = state.key?.value || this.pick(MUSIC_DB.keys);
+        const drone = this.pick(['tanpura drone', 'synth pad', 'string sustain', 'organ pad']);
+        const bass = state.bass?.value || this.pick(MUSIC_DB.bassPatterns);
+        return `${key} key with ${drone}, ${bass.name.toLowerCase()} foundation in low-mid frequencies`;
+    },
+
+    /* ---------- Compatibility checking ---------- */
+    checkCompatibility(state) {
+        const warnings = [];
+        const errors = [];
+
+        // Raga time theory vs tempo check
+        if (state.raga?.value && state.tempo?.value) {
+            const raga = state.raga.value;
+            const tempo = state.tempo.value;
+            const slowRagas = ['bhairavi', 'yaman', 'multani', 'puriya'];
+            if (tempo.bpm && tempo.bpm[0] > 140 && slowRagas.includes(raga.id)) {
+                warnings.push(`Raga ${raga.name} is traditionally slow/meditative — fast tempo (${tempo.bpm[0]}+ BPM) creates deliberate fusion contrast`);
+            }
+        }
+
+        // Complex tala at fast tempo
+        if (state.tala?.value && state.tempo?.value) {
+            const tala = state.tala.value;
+            const tempo = state.tempo.value;
+            if (tala.beats >= 10 && tempo.bpm && tempo.bpm[0] > 140) {
+                warnings.push(`Complex ${tala.beats}-beat tala (${tala.name}) at fast tempo may obscure rhythmic structure`);
+            }
+        }
+
+        // Carnatic + Hindustani raga mix
+        if (state.raga?.value) {
+            const raga = state.raga.value;
+            const genre = state.genre?.value;
+            if (genre) {
+                const isCarnaticRaga = raga.type === 'carnatic';
+                const isCarnaticGenre = genre.family === 'Indian Classical' && genre.id === 'carnatic';
+                const isHindustaniGenre = genre.family === 'Indian Classical' && genre.id === 'hindustani';
+                if (isCarnaticRaga && isHindustaniGenre || !isCarnaticRaga && isCarnaticGenre) {
+                    warnings.push(`Raga ${raga.name} (${raga.type}) mixed with ${genre.name} genre — cross-tradition fusion, ensure careful voice leading`);
+                }
+            }
+        }
+
+        return { warnings, errors };
+    },
+
+    /* ---------- Negative prompt builder ---------- */
+    buildNegativePrompt(state, exclusions) {
+        const negatives = new Set();
+
+        // Always include base negatives (guardrail: no lyrics)
+        ['lyrics', 'words', 'singing words', 'vocal melody with lyrics',
+         'narrative', 'storytelling through voice', 'poetry', 'spoken word'].forEach(n => negatives.add(n));
+
+        // Add user exclusions
+        (exclusions || []).forEach(ex => negatives.add(ex));
+
+        // Add category-based negatives from exclude state
+        Object.values(state).forEach(card => {
+            if (card && card.triState === 'exclude' && card.value) {
+                const name = typeof card.value === 'string' ? card.value : card.value.name;
+                if (name) negatives.add(name);
+            }
+        });
+
+        return Array.from(negatives).join(', ');
+    },
+
+    /* ---------- Positive prompt builder (standard mode) ---------- */
+    buildPositivePrompt(state) {
+        const parts = [];
+
+        // Region & Origin
+        if (state.region?.value) {
+            parts.push(`Origin: ${state.region.value.name} (${state.region.value.character})`);
+        }
+
+        // Era & Style
+        if (state.era?.value) {
+            parts.push(`Era: ${state.era.value.name} — ${state.era.value.character || ''}`);
+        }
+
+        // Language / Dialect (timbral only, NO lyrics)
+        if (state.language?.value && state.language.value.id !== 'instrumental') {
+            parts.push(`Vocal timbre: ${state.language.value.phonetic}`);
+        } else if (state.language?.value?.id === 'instrumental') {
+            parts.push('Pure instrumental, no vocals');
+        }
+
+        // Genre
+        if (state.genre?.value) {
+            parts.push(`Genre: ${state.genre.value.name}`);
+        }
+
+        // Mood
+        if (state.mood?.value) {
+            const mood = typeof state.mood.value === 'string' ? state.mood.value : state.mood.value.name;
+            parts.push(`Mood: ${mood}`);
+        }
+
+        // Rule of Three layers
+        const layers = this.buildThreeLayers(state);
+        parts.push(`RHYTHM DRIVER: ${layers.rhythmDriver}`);
+        parts.push(`MELODIC LEAD: ${layers.melodicLead}`);
+        parts.push(`HARMONIC BED: ${layers.harmonicBed}`);
+
+        // Production
+        if (state.production?.value) {
+            const prod = state.production.value;
+            const prodName = typeof prod === 'string' ? prod : prod.name;
+            const prodDesc = typeof prod === 'string' ? '' : prod.description;
+            parts.push(`Production: ${prodName}${prodDesc ? ' — ' + prodDesc : ''}`);
+        }
+
+        // Structure
+        if (state.structure?.value) {
+            parts.push(`Structure: ${state.structure.value.name} — ${state.structure.value.description}`);
+        }
+
+        // Cinematic/Seasonal
+        if (state.scene?.value) {
+            parts.push(`Scene: ${state.scene.value.name} — ${state.scene.value.description}`);
+        }
+        if (state.season?.value) {
+            parts.push(`Atmosphere: ${state.season.value.name} — ${state.season.value.description}`);
+        }
+
+        // Festivals
+        if (state.festival?.value) {
+            parts.push(`Occasion: ${state.festival.value.name} — ${state.festival.value.description}`);
+        }
+
+        // Emotional arc
+        if (state.arc?.value) {
+            parts.push(`Emotional arc: ${state.arc.value.name} — ${state.arc.value.description}`);
+        }
+
+        // Prosody (structural meter only, NO text)
+        if (state.prosody?.value) {
+            parts.push(`Phrasing meter: ${state.prosody.value.name} — ${state.prosody.value.description}`);
+        }
+
+        return parts.join('. ') + '.';
+    },
+
+    /* ---------- Fusion mode prompt builder ---------- */
+    buildFusionPrompt(state) {
+        const stages = [];
+
+        // 1. Fusion Archetype & Era
+        const fusion = state.fusionType?.value || this.pick(MUSIC_DB.fusionTypes);
+        const era = state.era?.value || this.pick(MUSIC_DB.eras);
+        stages.push(`[${fusion.name} | ${era.name}]`);
+
+        // 2. Anchor Groove / Shared Tala-Meter & BPM
+        const tala = state.tala?.value || this.pick(MUSIC_DB.talas);
+        const tempo = state.tempo?.value || this.pick(MUSIC_DB.tempos);
+        const bpmRange = tempo.bpm ? `${tempo.bpm[0]}-${tempo.bpm[1]} BPM` : 'moderate BPM';
+        stages.push(`[Anchor: ${tala.name} ${tala.subdivision} at ${bpmRange}]`);
+
+        // 3. Regional Lead Instrument & Raga/Articulation
+        const raga = state.raga?.value || this.pick(MUSIC_DB.ragas);
+        const stringWinds = MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind');
+        const leadInst = state.leadInstrument?.value || this.pick(stringWinds);
+        stages.push(`[Regional lead: ${leadInst.name} playing ${raga.name} — ${raga.character}]`);
+
+        // 4. Global Electronic/Acoustic Counterpart
+        const globalInst = state.globalInstrument?.value || this.pick(MUSIC_DB.globalInstruments);
+        stages.push(`[Global counterpart: ${globalInst.name}]`);
+
+        // 5. Vocal/Timbre & Dialect Phrasing Bridge
+        const lang = state.language?.value || this.pick(MUSIC_DB.languages);
+        stages.push(`[Timbre bridge: ${lang.phonetic}]`);
+
+        // 6. Blending Mechanism
+        const blend = this.pick(['Rhythmic Lock', 'Call-and-Response', 'Texture Layering', 'Structural Evolution']);
+        stages.push(`[Blend: ${blend}]`);
+
+        // 7. Spatial Mix, Atmospheric Context & Mastering
+        const production = state.production?.value || this.pick(MUSIC_DB.production);
+        const scene = state.scene?.value || this.pick(MUSIC_DB.cinematicScenes);
+        const prodName = typeof production === 'string' ? production : production.name;
+        stages.push(`[Mix: ${prodName}, Scene: ${scene.name}]`);
+
+        return {
+            prompt: stages.join(' + '),
+            stages: stages
+        };
+    },
+
+    /* ---------- Main generate function ---------- */
+    generate(state, fusionMode) {
+        if (fusionMode) {
+            const fusion = this.buildFusionPrompt(state);
+            const negative = this.buildNegativePrompt(state, state.exclusions);
+            return {
+                positive: fusion.prompt,
+                negative: negative,
+                fusionStages: fusion.stages,
+                layers: this.buildThreeLayers(state),
+                compatibility: this.checkCompatibility(state)
+            };
+        } else {
+            const positive = this.buildPositivePrompt(state);
+            const negative = this.buildNegativePrompt(state, state.exclusions);
+            return {
+                positive: positive,
+                negative: negative,
+                fusionStages: null,
+                layers: this.buildThreeLayers(state),
+                compatibility: this.checkCompatibility(state)
+            };
+        }
+    },
+
+    /* ---------- Randomize value for a card ---------- */
+    randomizeValue(cardId, currentState) {
+        const card = currentState[cardId];
+        if (!card || card.locked) return card?.value;
+
+        const dbMap = {
+            language: MUSIC_DB.languages,
+            region: MUSIC_DB.regions,
+            genre: MUSIC_DB.genres,
+            mood: MUSIC_DB.moods,
+            key: MUSIC_DB.keys,
+            raga: MUSIC_DB.ragas,
+            tala: MUSIC_DB.talas,
+            tempo: MUSIC_DB.tempos,
+            beats: MUSIC_DB.globalGrooves,
+            drums: MUSIC_DB.drumPatterns,
+            melody: MUSIC_DB.melodyPatterns,
+            bass: MUSIC_DB.bassPatterns,
+            production: MUSIC_DB.production,
+            era: MUSIC_DB.eras,
+            fusionType: MUSIC_DB.fusionTypes,
+            structure: MUSIC_DB.structures,
+            arc: MUSIC_DB.emotionalArcs,
+            scene: MUSIC_DB.cinematicScenes,
+            season: MUSIC_DB.seasonsWeather,
+            festival: MUSIC_DB.festivals,
+            prosody: MUSIC_DB.prosody,
+            leadInstrument: MUSIC_DB.indianInstruments,
+            globalInstrument: MUSIC_DB.globalInstruments,
+            vocal: MUSIC_DB.vocalTechniques,
+            instruments: MUSIC_DB.indianInstruments,
+            playingTech: MUSIC_DB.playingTechniques
+        };
+
+        const pool = dbMap[cardId];
+        if (!pool || pool.length === 0) return card?.value;
+
+        let newValue;
+        let attempts = 0;
+        do {
+            newValue = this.pick(pool);
+            attempts++;
+        } while (attempts < 10 && card.value &&
+            ((newValue.id && card.value.id && newValue.id === card.value.id) || newValue === card.value));
+
+        return newValue;
+    }
+};
+
+/* =========================================================================
+   UI STATE & CARD DEFINITIONS
+   ========================================================================= */
+
+const CARD_DEFINITIONS = [
+    { id: 'language', title: '🌐 Language / Dialect', dbKey: 'languages', searchable: true },
+    { id: 'region', title: '🗺️ Region / Origin', dbKey: 'regions', searchable: true },
+    { id: 'genre', title: '🎭 Genre', dbKey: 'genres', searchable: true },
+    { id: 'mood', title: '💫 Mood', dbKey: 'moods', searchable: true },
+    { id: 'key', title: '🎹 Key', dbKey: 'keys', searchable: false },
+    { id: 'raga', title: '🕉️ Key / Raga', dbKey: 'ragas', searchable: true },
+    { id: 'tala', title: '🥁 Tala / Meter', dbKey: 'talas', searchable: true },
+    { id: 'tempo', title: '⏱️ Tempo (BPM)', dbKey: 'tempos', searchable: false },
+    { id: 'vocal', title: '🗣️ Vocal', dbKey: 'vocalTechniques', searchable: true },
+    { id: 'instruments', title: '🎸 Instruments', dbKey: 'indianInstruments', searchable: true },
+    { id: 'beats', title: '🎵 Beats / Grooves', dbKey: 'globalGrooves', searchable: true },
+    { id: 'drums', title: '🥁 Drum Patterns', dbKey: 'drumPatterns', searchable: true },
+    { id: 'melody', title: '🎼 Melody / Motif', dbKey: 'melodyPatterns', searchable: true },
+    { id: 'bass', title: '🔊 Bassline', dbKey: 'bassPatterns', searchable: true },
+    { id: 'production', title: '🎛️ Production', dbKey: 'production', searchable: true },
+    { id: 'era', title: '📻 Era & Blending', dbKey: 'eras', searchable: true },
+    { id: 'fusionType', title: '🔀 Fusion Type', dbKey: 'fusionTypes', searchable: true },
+    { id: 'structure', title: '🏗️ Intro / Outro', dbKey: 'structures', searchable: true },
+    { id: 'arc', title: '🌊 Emotional Arc', dbKey: 'emotionalArcs', searchable: true },
+    { id: 'scene', title: '🎬 Cinematic Scene', dbKey: 'cinematicScenes', searchable: true },
+    { id: 'season', title: '🌦️ Season / Weather', dbKey: 'seasonsWeather', searchable: true },
+    { id: 'festival', title: '🎉 Festival / Occasion', dbKey: 'festivals', searchable: true },
+    { id: 'prosody', title: '📏 Prosody / Meter', dbKey: 'prosody', searchable: true },
+    { id: 'leadInstrument', title: '🎤 Lead Instrument', dbKey: 'indianInstruments', searchable: true },
+    { id: 'globalInstrument', title: '🎹 Global Instrument', dbKey: 'globalInstruments', searchable: true },
+    { id: 'playingTech', title: '👆 Playing Techniques', dbKey: 'playingTechniques', searchable: true }
+];
+
+/* =========================================================================
+   APPLICATION STATE
+   ========================================================================= */
+
+let appState = {};
+let cardElements = {};
+
+function initState() {
+    CARD_DEFINITIONS.forEach(def => {
+        appState[def.id] = {
+            locked: false,
+            triState: 'auto',
+            value: null
+        };
+    });
+    appState.exclusions = [];
+}
+
+/* =========================================================================
+   UI RENDERING
+   ========================================================================= */
+
+function getValuesForCard(def) {
+    return MUSIC_DB[def.dbKey] || [];
+}
+
+function createCardElement(def) {
+    const card = document.createElement('div');
+    card.className = 'param-card';
+    card.dataset.cardId = def.id;
+
+    const values = getValuesForCard(def);
+
+    const optionsHtml = values.map(v => {
+        const name = typeof v === 'string' ? v : v.name;
+        const id = typeof v === 'string' ? v : v.id;
+        return `<option value="${id}">${name}</option>`;
+    }).join('');
+
+    card.innerHTML = `
+        <div class="card-header">
+            <span class="card-title">${def.title}</span>
+            <button class="lock-toggle" title="Lock/Unlock">🔓</button>
+        </div>
+        <div class="card-body">
+            <div class="tri-state">
+                <button class="tri-state-btn" data-state="include">Include</button>
+                <button class="tri-state-btn active" data-state="auto">Auto</button>
+                <button class="tri-state-btn" data-state="exclude">Exclude</button>
+            </div>
+            <select class="param-select">
+                <option value="">-- Auto (random) --</option>
+                ${optionsHtml}
+            </select>
+            <div class="chip-container"></div>
+            ${def.searchable ? '<input type="text" class="param-search" placeholder="Search...">' : ''}
+            <div class="current-value"></div>
+        </div>
+    `;
+
+    return card;
+}
+
+function populateChips(cardElement, def) {
+    const chipContainer = cardElement.querySelector('.chip-container');
+    const values = getValuesForCard(def);
+    const quickValues = values.slice(0, 6);
+
+    quickValues.forEach(v => {
+        const name = typeof v === 'string' ? v : v.name;
+        const id = typeof v === 'string' ? v : v.id;
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.dataset.valueId = id;
+        chip.textContent = name;
+        chip.addEventListener('click', () => {
+            cardElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            const select = cardElement.querySelector('.param-select');
+            select.value = id;
+            setTriState(def.id, 'include');
+            updateCardValue(def.id);
+            generateAndDisplay();
+        });
+        chipContainer.appendChild(chip);
+    });
+}
+
+function renderAllCards() {
+    const grid = document.getElementById('parameter-grid');
+    grid.innerHTML = '';
+    cardElements = {};
+
+    CARD_DEFINITIONS.forEach(def => {
+        const card = createCardElement(def);
+        populateChips(card, def);
+        grid.appendChild(card);
+        cardElements[def.id] = card;
+        attachCardEvents(def, card);
+    });
+}
+
+function attachCardEvents(def, card) {
+    // Lock toggle
+    const lockBtn = card.querySelector('.lock-toggle');
+    lockBtn.addEventListener('click', () => {
+        appState[def.id].locked = !appState[def.id].locked;
+        lockBtn.textContent = appState[def.id].locked ? '🔒' : '🔓';
+        card.classList.toggle('locked', appState[def.id].locked);
+    });
+
+    // Tri-state buttons
+    card.querySelectorAll('.tri-state-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            card.querySelectorAll('.tri-state-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            appState[def.id].triState = btn.dataset.state;
+            updateCardValue(def.id);
+            generateAndDisplay();
+        });
+    });
+
+    // Dropdown
+    const select = card.querySelector('.param-select');
+    select.addEventListener('change', () => {
+        if (select.value) {
+            setTriState(def.id, 'include');
+        }
+        updateCardValue(def.id);
+        generateAndDisplay();
+    });
+
+    // Search
+    const search = card.querySelector('.param-search');
+    if (search) {
+        search.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const options = select.querySelectorAll('option');
+            options.forEach(opt => {
+                if (opt.value === '') return;
+                opt.style.display = opt.textContent.toLowerCase().includes(term) ? '' : 'none';
+            });
+        });
+    }
+}
+
+function setTriState(cardId, triState) {
+    const card = cardElements[cardId];
+    if (!card) return;
+    appState[cardId].triState = triState;
+    card.querySelectorAll('.tri-state-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.state === triState);
+    });
+}
+
+function updateCardValue(cardId) {
+    const def = CARD_DEFINITIONS.find(d => d.id === cardId);
+    const card = cardElements[cardId];
+    const state = appState[cardId];
+
+    if (!def || !card) return;
+
+    const select = card.querySelector('.param-select');
+    const selectedId = select.value;
+    const values = getValuesForCard(def);
+
+    if (selectedId) {
+        state.value = values.find(v => (v.id || v) === selectedId) || selectedId;
+    } else {
+        state.value = null;
+    }
+
+    // Sync chip selection with current value
+    const currentId = state.value ? (state.value.id || state.value) : null;
+    card.querySelectorAll('.chip').forEach(chip => {
+        chip.classList.toggle('selected', chip.dataset.valueId === currentId);
+    });
+
+    // Update current value display
+    const currentDiv = card.querySelector('.current-value');
+    if (state.value) {
+        const name = typeof state.value === 'string' ? state.value : state.value.name;
+        const prefix = state.triState === 'auto' ? 'Auto' : 'Current';
+        currentDiv.textContent = `${prefix}: ${name}`;
+        currentDiv.classList.add('visible');
+    } else {
+        currentDiv.classList.remove('visible');
+    }
+}
+
+/* =========================================================================
+   GENERATION & DISPLAY
+   ========================================================================= */
+
+function collectState() {
+    const state = {};
+    CARD_DEFINITIONS.forEach(def => {
+        const cardState = appState[def.id];
+        state[def.id] = {
+            value: cardState.value,
+            triState: cardState.triState,
+            locked: cardState.locked
+        };
+    });
+    state.exclusions = appState.exclusions || [];
+    return state;
+}
+
+function generateAndDisplay() {
+    // Auto-fill random values for auto cards
+    CARD_DEFINITIONS.forEach(def => {
+        const cardState = appState[def.id];
+        if (cardState.triState === 'auto' && !cardState.locked) {
+            const newValue = RuleEngine.randomizeValue(def.id, appState);
+            if (newValue) {
+                cardState.value = newValue;
+                const card = cardElements[def.id];
+                if (card) {
+                    const currentDiv = card.querySelector('.current-value');
+                    const name = typeof newValue === 'string' ? newValue : newValue.name;
+                    currentDiv.textContent = `Auto: ${name}`;
+                    currentDiv.classList.add('visible');
+                }
+            }
+        }
+    });
+
+    const state = collectState();
+    const fusionMode = document.getElementById('fusion-mode').checked;
+    const result = RuleEngine.generate(state, fusionMode);
+
+    // Display prompts
+    document.getElementById('positive-prompt').textContent = result.positive;
+    document.getElementById('negative-prompt').textContent = result.negative;
+
+    // Display layers
+    document.getElementById('layer-rhythm').textContent = result.layers.rhythmDriver;
+    document.getElementById('layer-melody').textContent = result.layers.melodicLead;
+    document.getElementById('layer-harmony').textContent = result.layers.harmonicBed;
+
+    // Display fusion pipeline
+    const fusionSection = document.getElementById('fusion-section');
+    if (fusionMode && result.fusionStages) {
+        fusionSection.style.display = 'block';
+        const pipeline = document.getElementById('fusion-pipeline');
+        pipeline.innerHTML = result.fusionStages.map((stage, i) =>
+            `<div class="fusion-stage">${stage}</div>${i < result.fusionStages.length - 1 ? '<span class="fusion-arrow">→</span>' : ''}`
+        ).join('');
+    } else {
+        fusionSection.style.display = 'none';
+    }
+
+    // Display compatibility warnings
+    const warningsDiv = document.getElementById('rule-warnings');
+    const allIssues = [...result.compatibility.warnings, ...result.compatibility.errors];
+    if (allIssues.length > 0) {
+        warningsDiv.innerHTML = '<strong>⚠️ Compatibility Notes:</strong><ul>' +
+            allIssues.map(w => `<li>${w}</li>`).join('') + '</ul>';
+        warningsDiv.classList.add('active');
+    } else {
+        warningsDiv.classList.remove('active');
+    }
+}
+
+/* =========================================================================
+   CONTROL BAR EVENTS
+   ========================================================================= */
+
+function attachControlEvents() {
+    document.getElementById('btn-surprise').addEventListener('click', () => {
+        CARD_DEFINITIONS.forEach(def => {
+            if (!appState[def.id].locked) {
+                appState[def.id].triState = 'auto';
+                appState[def.id].value = null;
+                const card = cardElements[def.id];
+                if (card) {
+                    card.querySelectorAll('.tri-state-btn').forEach(b => b.classList.remove('active'));
+                    card.querySelector('.tri-state-btn[data-state="auto"]').classList.add('active');
+                    card.querySelector('.param-select').value = '';
+                    card.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+                    card.querySelector('.current-value').classList.remove('visible');
+                }
+            }
+        });
+        generateAndDisplay();
+    });
+
+    document.getElementById('btn-randomize').addEventListener('click', () => {
+        generateAndDisplay();
+    });
+
+    document.getElementById('fusion-mode').addEventListener('change', () => {
+        generateAndDisplay();
+    });
+
+    document.getElementById('btn-lock-all').addEventListener('click', () => {
+        CARD_DEFINITIONS.forEach(def => {
+            appState[def.id].locked = true;
+            const card = cardElements[def.id];
+            if (card) {
+                card.classList.add('locked');
+                card.querySelector('.lock-toggle').textContent = '🔒';
+            }
+        });
+    });
+
+    document.getElementById('btn-unlock-all').addEventListener('click', () => {
+        CARD_DEFINITIONS.forEach(def => {
+            appState[def.id].locked = false;
+            const card = cardElements[def.id];
+            if (card) {
+                card.classList.remove('locked');
+                card.querySelector('.lock-toggle').textContent = '🔓';
+            }
+        });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        initState();
+        renderAllCards();
+        document.getElementById('fusion-mode').checked = false;
+        generateAndDisplay();
+    });
+
+    document.getElementById('btn-copy-positive').addEventListener('click', () => {
+        copyText(document.getElementById('positive-prompt').textContent);
+    });
+    document.getElementById('btn-copy-negative').addEventListener('click', () => {
+        copyText(document.getElementById('negative-prompt').textContent);
+    });
+    document.getElementById('btn-copy-both').addEventListener('click', () => {
+        const pos = document.getElementById('positive-prompt').textContent;
+        const neg = document.getElementById('negative-prompt').textContent;
+        copyText(`POSITIVE PROMPT:\n${pos}\n\nNEGATIVE PROMPT:\n${neg}`);
+    });
+}
+
+function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Copied to clipboard');
+        }).catch(err => {
+            fallbackCopy(text);
+        });
+    } else {
+        fallbackCopy(text);
+    }
+}
+
+function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+    } catch (err) {
+        showToast('Copy failed — select and copy manually');
+    }
+    document.body.removeChild(textarea);
+}
+
+function showToast(message) {
+    let toast = document.getElementById('toast-notification');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast-notification';
+        toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#eaeaea;padding:12px 24px;border-radius:8px;border:1px solid #e94560;z-index:10000;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,0.4);';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+
+/* =========================================================================
+   PRESETS & URL SHARING
+   ========================================================================= */
+
+function serializeState() {
+    const serialized = {};
+    CARD_DEFINITIONS.forEach(def => {
+        const s = appState[def.id];
+        serialized[def.id] = {
+            locked: s.locked,
+            triState: s.triState,
+            valueId: s.value ? (s.value.id || s.value) : null
+        };
+    });
+    serialized.fusionMode = document.getElementById('fusion-mode').checked;
+    return serialized;
+}
+
+function deserializeState(serialized) {
+    initState();
+    if (!serialized) return;
+
+    CARD_DEFINITIONS.forEach(def => {
+        const s = serialized[def.id];
+        if (!s) return;
+        appState[def.id].locked = s.locked || false;
+        appState[def.id].triState = s.triState || 'auto';
+        if (s.valueId) {
+            const values = getValuesForCard(def);
+            appState[def.id].value = values.find(v => (v.id || v) === s.valueId) || s.valueId;
+        }
+    });
+
+    document.getElementById('fusion-mode').checked = serialized.fusionMode || false;
+
+    // Update UI to match
+    renderAllCards();
+    CARD_DEFINITIONS.forEach(def => {
+        const card = cardElements[def.id];
+        const s = appState[def.id];
+        if (!card) return;
+        card.querySelector('.lock-toggle').textContent = s.locked ? '🔒' : '🔓';
+        card.classList.toggle('locked', s.locked);
+        card.querySelectorAll('.tri-state-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.state === s.triState);
+        });
+        if (s.value) {
+            const id = s.value.id || s.value;
+            card.querySelector('.param-select').value = id;
+        }
+        updateCardValue(def.id);
+    });
+}
+
+function encodeStateToURL() {
+    const serialized = serializeState();
+    const json = JSON.stringify(serialized);
+    const encoded = btoa(encodeURIComponent(json));
+    return encoded;
+}
+
+function decodeStateFromURL(hash) {
+    try {
+        const json = decodeURIComponent(atob(hash));
+        return JSON.parse(json);
+    } catch (e) {
+        return null;
+    }
+}
+
+/* ----- Presets (localStorage) ----- */
+
+function getPresets() {
+    try {
+        return JSON.parse(localStorage.getItem('rafusion_presets') || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function savePresets(presets) {
+    localStorage.setItem('rafusion_presets', JSON.stringify(presets));
+}
+
+function saveCurrentPreset(name) {
+    const presets = getPresets();
+    const preset = {
+        id: Date.now().toString(),
+        name: name || `Preset ${presets.length + 1}`,
+        date: new Date().toISOString(),
+        state: serializeState()
+    };
+    presets.push(preset);
+    savePresets(presets);
+    renderPresetsList();
+    showToast(`Preset "${preset.name}" saved`);
+}
+
+function loadPreset(id) {
+    const presets = getPresets();
+    const preset = presets.find(p => p.id === id);
+    if (!preset) return;
+    deserializeState(preset.state);
+    generateAndDisplay();
+    showToast(`Loaded "${preset.name}"`);
+}
+
+function deletePreset(id) {
+    const presets = getPresets();
+    const idx = presets.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    const name = presets[idx].name;
+    presets.splice(idx, 1);
+    savePresets(presets);
+    renderPresetsList();
+    showToast(`Deleted "${name}"`);
+}
+
+function renderPresetsList() {
+    const list = document.getElementById('presets-list');
+    const presets = getPresets();
+
+    if (presets.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:1rem;">No saved presets yet. Save your current settings!</p>';
+        return;
+    }
+
+    list.innerHTML = presets.map(p => `
+        <div class="preset-item">
+            <div class="preset-info">
+                <div class="preset-name">${escapeHtml(p.name)}</div>
+                <div class="preset-date">${new Date(p.date).toLocaleDateString()}</div>
+            </div>
+            <div class="preset-actions">
+                <button class="preset-btn load" data-id="${p.id}">Load</button>
+                <button class="preset-btn delete" data-id="${p.id}">✕</button>
+            </div>
+        </div>
+    `).join('');
+
+    list.querySelectorAll('.preset-btn.load').forEach(btn => {
+        btn.addEventListener('click', () => loadPreset(btn.dataset.id));
+    });
+    list.querySelectorAll('.preset-btn.delete').forEach(btn => {
+        btn.addEventListener('click', () => deletePreset(btn.dataset.id));
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function exportPresets() {
+    const presets = getPresets();
+    const data = JSON.stringify(presets, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rafusion-presets.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Presets exported');
+}
+
+function importPresets(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const existing = getPresets();
+            const merged = [...existing, ...imported];
+            savePresets(merged);
+            renderPresetsList();
+            showToast(`Imported ${imported.length} preset(s)`);
+        } catch (err) {
+            showToast('Import failed: invalid JSON');
+        }
+    };
+    reader.readAsText(file);
+}
+
+/* =========================================================================
+   INITIALIZATION
+   ========================================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+    initState();
+    renderAllCards();
+    attachControlEvents();
+
+    // Load state from URL hash if present
+    if (window.location.hash.length > 1) {
+        const serialized = decodeStateFromURL(window.location.hash.substring(1));
+        if (serialized) {
+            deserializeState(serialized);
+        }
+    }
+
+    generateAndDisplay();
+
+    // Presets panel events
+    document.getElementById('btn-presets').addEventListener('click', () => {
+        const section = document.getElementById('presets-section');
+        section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        if (section.style.display === 'block') {
+            renderPresetsList();
+        }
+    });
+    document.getElementById('btn-close-presets').addEventListener('click', () => {
+        document.getElementById('presets-section').style.display = 'none';
+    });
+    document.getElementById('btn-save-preset').addEventListener('click', () => {
+        const nameInput = document.getElementById('preset-name');
+        saveCurrentPreset(nameInput.value.trim());
+        nameInput.value = '';
+    });
+    document.getElementById('btn-export-presets').addEventListener('click', exportPresets);
+    document.getElementById('btn-import-presets').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+    });
+    document.getElementById('import-file').addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            importPresets(e.target.files[0]);
+            e.target.value = '';
+        }
+    });
+
+    // Share button
+    document.getElementById('btn-share').addEventListener('click', () => {
+        const encoded = encodeStateToURL();
+        const url = window.location.origin + window.location.pathname + '#' + encoded;
+        copyText(url);
+        showToast('Shareable URL copied!');
+    });
+});
+
+    </script>
 </body>
 </html>

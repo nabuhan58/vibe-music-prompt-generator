@@ -2,7 +2,7 @@
 
 **Multilingual AI Music Prompt Generator** for AI music engines (Suno, Udio, Lyria).
 
-A fully client-side web application that generates rule-validated, music-production-only prompts. No lyrics. No audio playback. No authentication. Zero backend dependencies.
+A fully client-side, single-file web application that generates rule-validated, music-production-only prompts. No lyrics. No audio playback. No authentication. Zero backend dependencies.
 
 ## Features
 
@@ -33,14 +33,13 @@ A fully client-side web application that generates rule-validated, music-product
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Application shell and UI layout |
-| `styles.css` | Dark theme with responsive card grid |
-| `music-db.js` | MUSIC_DB taxonomy (28 dimensions, fully populated) |
-| `app.js` | Rule engine and UI logic |
+| `index.html` | Complete self-contained app with inline CSS, music database, and rule engine |
+
+Download only `index.html` for personal use; no other project files are required.
 
 ## Usage
 
-1. Open `index.html` in any modern browser
+1. Download `index.html` and open it in any modern browser
 2. Use **Surprise Me** for a fully random prompt, or **Randomize** to regenerate respecting locked cards
 3. Toggle **Fusion Mode** for structured genre-blending prompts
 4. Lock cards (🔒) to preserve values across randomizations
@@ -54,7 +53,7 @@ The database spans:
 - ** Languages & Dialects** — Malayalam, Tamil, Hindi, Sanskrit chant, Arabic, and more
 - **Regions** — Kerala, Malabar, Tamil Nadu, Punjab, Rajasthan, and global origins
 - **Genres** — Carnatic, Hindustani, Filmi, Mappila, Theyyam, Bhangra, Qawwali, and global genres
-- **Ragas** — 15 ragas with Arohana/Avarohana, characteristic phrases, and time theory
+- **Ragas** — 22 ragas with Arohana/Avarohana, characteristic phrases, and time theory
 - **Talas** — Carnatic, Hindustani, and Kerala temple rhythmic cycles
 - **Instruments** — Veena, Mridangam, Chenda, Sitar, Tabla, and global acoustic/electronic
 - **Production** — Sidechain, reverb types, distortion, modulation, and more
