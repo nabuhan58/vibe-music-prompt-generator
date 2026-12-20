@@ -263,6 +263,30 @@ body {
     border-left: 3px solid var(--accent-red);
 }
 
+.style-output-panels {
+    margin-top: 1rem;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.panel-heading .panel-label {
+    margin-bottom: 0;
+}
+
+.style-label {
+    color: var(--accent-gold);
+}
+
+.style-box {
+    min-height: 80px;
+    border-left: 3px solid var(--accent-gold);
+}
+
 .rule-warnings {
     margin-top: 1rem;
     padding: 0.75rem 1rem;
@@ -790,6 +814,22 @@ body {
             <div class="output-panel">
                 <h3 class="panel-label negative-label">🚫 Negative Prompt</h3>
                 <div id="negative-prompt" class="prompt-box negative-box"></div>
+            </div>
+        </div>
+        <div class="output-panels style-output-panels">
+            <div class="output-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-label style-label">🎨 STYLE PROMPT · under 120 characters</h3>
+                    <button id="btn-copy-style-short" class="btn btn-small">📋 Copy</button>
+                </div>
+                <div id="style-prompt-short" class="prompt-box style-box"></div>
+            </div>
+            <div class="output-panel">
+                <div class="panel-heading">
+                    <h3 class="panel-label style-label">🎨 STYLE PROMPT · under 250 characters</h3>
+                    <button id="btn-copy-style-long" class="btn btn-small">📋 Copy</button>
+                </div>
+                <div id="style-prompt-long" class="prompt-box style-box"></div>
             </div>
         </div>
         <div id="rule-warnings" class="rule-warnings"></div>
@@ -1752,150 +1792,176 @@ const RuleEngine = {
     },
 
     /* ---------- Positive prompt builder (standard mode) ---------- */
-    buildPositivePrompt(state) {
-        const parts = [];
+    buildPositiveDescriptors(state, layers) {
+        const descriptors = [];
+        const add = value => {
+            if (value !== undefined && value !== null && String(value).trim()) {
+                descriptors.push(String(value).trim());
+            }
+        };
 
-        // Region & Origin
         if (state.region?.value) {
-            parts.push(`Origin: ${state.region.value.name} (${state.region.value.character})`);
+            const region = state.region.value;
+            add(`${region.name} (${region.character})`);
         }
 
-        // Era & Style
         if (state.era?.value) {
-            parts.push(`Era: ${state.era.value.name} — ${state.era.value.character || ''}`);
+            const era = state.era.value;
+            add([era.name, era.character].filter(Boolean).join(' — '));
         }
 
-        // Language / Dialect (timbral only, NO lyrics)
-        if (state.language?.value && state.language.value.id !== 'instrumental') {
-            parts.push(`Vocal timbre: ${state.language.value.phonetic}`);
-        } else if (state.language?.value?.id === 'instrumental') {
-            parts.push('Pure instrumental, no vocals');
+        if (state.language?.value) {
+            const language = state.language.value;
+            if (language.id === 'instrumental') {
+                add('pure instrumental, no vocals');
+            } else {
+                add(language.phonetic);
+            }
         }
 
-        // Genre
         if (state.genre?.value) {
-            parts.push(`Genre: ${state.genre.value.name}`);
+            add(state.genre.value.name);
         }
 
-        // Mood
         if (state.mood?.value) {
             const mood = typeof state.mood.value === 'string' ? state.mood.value : state.mood.value.name;
-            parts.push(`Mood: ${mood}`);
+            add(mood);
         }
 
-        // Rule of Three layers
-        const layers = this.buildThreeLayers(state);
-        parts.push(`RHYTHM DRIVER: ${layers.rhythmDriver}`);
-        parts.push(`MELODIC LEAD: ${layers.melodicLead}`);
-        parts.push(`HARMONIC BED: ${layers.harmonicBed}`);
+        const currentLayers = layers || this.buildThreeLayers(state);
+        add(currentLayers.rhythmDriver);
+        add(currentLayers.melodicLead);
+        add(currentLayers.harmonicBed);
 
-        // Production
         if (state.production?.value) {
             const prod = state.production.value;
             const prodName = typeof prod === 'string' ? prod : prod.name;
             const prodDesc = typeof prod === 'string' ? '' : prod.description;
-            parts.push(`Production: ${prodName}${prodDesc ? ' — ' + prodDesc : ''}`);
+            add([prodName, prodDesc].filter(Boolean).join(' — '));
         }
 
-        // Structure
         if (state.structure?.value) {
-            parts.push(`Structure: ${state.structure.value.name} — ${state.structure.value.description}`);
+            const structure = state.structure.value;
+            add([structure.name, structure.description].filter(Boolean).join(' — '));
         }
 
-        // Cinematic/Seasonal
         if (state.scene?.value) {
-            parts.push(`Scene: ${state.scene.value.name} — ${state.scene.value.description}`);
+            const scene = state.scene.value;
+            add([scene.name, scene.description].filter(Boolean).join(' — '));
         }
+
         if (state.season?.value) {
-            parts.push(`Atmosphere: ${state.season.value.name} — ${state.season.value.description}`);
+            const season = state.season.value;
+            add([season.name, season.description].filter(Boolean).join(' — '));
         }
 
-        // Festivals
         if (state.festival?.value) {
-            parts.push(`Occasion: ${state.festival.value.name} — ${state.festival.value.description}`);
+            const festival = state.festival.value;
+            add([festival.name, festival.description].filter(Boolean).join(' — '));
         }
 
-        // Emotional arc
         if (state.arc?.value) {
-            parts.push(`Emotional arc: ${state.arc.value.name} — ${state.arc.value.description}`);
+            const arc = state.arc.value;
+            add([arc.name, arc.description].filter(Boolean).join(' — '));
         }
 
-        // Prosody (structural meter only, NO text)
         if (state.prosody?.value) {
-            parts.push(`Phrasing meter: ${state.prosody.value.name} — ${state.prosody.value.description}`);
+            const prosody = state.prosody.value;
+            add([prosody.name, prosody.description].filter(Boolean).join(' — '));
         }
 
-        return parts.join('. ') + '.';
+        return descriptors;
+    },
+
+    buildPositivePrompt(state) {
+        return this.buildPositiveDescriptors(state).join(', ');
+    },
+
+    fitDescriptors(descriptors, maxLength) {
+        const selected = [];
+        let length = 0;
+
+        descriptors.forEach(descriptor => {
+            const clean = String(descriptor).trim();
+            if (!clean) return;
+            const separatorLength = selected.length ? 2 : 0;
+            if (length + separatorLength + clean.length <= maxLength) {
+                selected.push(clean);
+                length += separatorLength + clean.length;
+            }
+        });
+
+        if (!selected.length && descriptors.length) {
+            const clean = String(descriptors[0]).trim();
+            return clean.length > maxLength ? clean.slice(0, maxLength).trimEnd() : clean;
+        }
+
+        return selected.join(', ');
     },
 
     /* ---------- Fusion mode prompt builder ---------- */
     buildFusionPrompt(state) {
-        const stages = [];
+        const descriptors = [];
 
-        // 1. Fusion Archetype & Era
         const fusion = state.fusionType?.value || this.pick(MUSIC_DB.fusionTypes);
         const era = state.era?.value || this.pick(MUSIC_DB.eras);
-        stages.push(`[${fusion.name} | ${era.name}]`);
+        descriptors.push([fusion.name, era.name].filter(Boolean).join(' — '));
 
-        // 2. Anchor Groove / Shared Tala-Meter & BPM
         const tala = state.tala?.value || this.pick(MUSIC_DB.talas);
         const tempo = state.tempo?.value || this.pick(MUSIC_DB.tempos);
         const bpmRange = tempo.bpm ? `${tempo.bpm[0]}-${tempo.bpm[1]} BPM` : 'moderate BPM';
-        stages.push(`[Anchor: ${tala.name} ${tala.subdivision} at ${bpmRange}]`);
+        descriptors.push(`${tala.name} ${tala.subdivision} at ${bpmRange}`);
 
-        // 3. Regional Lead Instrument & Raga/Articulation
         const raga = state.raga?.value || this.pick(MUSIC_DB.ragas);
         const stringWinds = MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind');
         const leadInst = state.leadInstrument?.value || this.pick(stringWinds);
-        stages.push(`[Regional lead: ${leadInst.name} playing ${raga.name} — ${raga.character}]`);
+        descriptors.push(`${leadInst.name} playing raga ${raga.name} — ${raga.character}`);
 
-        // 4. Global Electronic/Acoustic Counterpart
         const globalInst = state.globalInstrument?.value || this.pick(MUSIC_DB.globalInstruments);
-        stages.push(`[Global counterpart: ${globalInst.name}]`);
+        descriptors.push(globalInst.name);
 
-        // 5. Vocal/Timbre & Dialect Phrasing Bridge
         const lang = state.language?.value || this.pick(MUSIC_DB.languages);
-        stages.push(`[Timbre bridge: ${lang.phonetic}]`);
+        descriptors.push(lang.phonetic);
 
-        // 6. Blending Mechanism
         const blend = this.pick(['Rhythmic Lock', 'Call-and-Response', 'Texture Layering', 'Structural Evolution']);
-        stages.push(`[Blend: ${blend}]`);
+        descriptors.push(blend);
 
-        // 7. Spatial Mix, Atmospheric Context & Mastering
         const production = state.production?.value || this.pick(MUSIC_DB.production);
         const scene = state.scene?.value || this.pick(MUSIC_DB.cinematicScenes);
         const prodName = typeof production === 'string' ? production : production.name;
-        stages.push(`[Mix: ${prodName}, Scene: ${scene.name}]`);
+        descriptors.push([prodName, scene.name].filter(Boolean).join(' — '));
 
         return {
-            prompt: stages.join(' + '),
-            stages: stages
+            prompt: descriptors.join(', '),
+            descriptors: descriptors,
+            stages: descriptors
         };
     },
 
     /* ---------- Main generate function ---------- */
     generate(state, fusionMode) {
+        const layers = this.buildThreeLayers(state);
+        let descriptors;
+        let fusionStages = null;
+
         if (fusionMode) {
             const fusion = this.buildFusionPrompt(state);
-            const negative = this.buildNegativePrompt(state, state.exclusions);
-            return {
-                positive: fusion.prompt,
-                negative: negative,
-                fusionStages: fusion.stages,
-                layers: this.buildThreeLayers(state),
-                compatibility: this.checkCompatibility(state)
-            };
+            descriptors = fusion.descriptors;
+            fusionStages = fusion.stages;
         } else {
-            const positive = this.buildPositivePrompt(state);
-            const negative = this.buildNegativePrompt(state, state.exclusions);
-            return {
-                positive: positive,
-                negative: negative,
-                fusionStages: null,
-                layers: this.buildThreeLayers(state),
-                compatibility: this.checkCompatibility(state)
-            };
+            descriptors = this.buildPositiveDescriptors(state, layers);
         }
+
+        return {
+            positive: descriptors.join(', '),
+            negative: this.buildNegativePrompt(state, state.exclusions),
+            descriptors: descriptors,
+            styleShort: this.fitDescriptors(descriptors, 119),
+            styleLong: this.fitDescriptors(descriptors, 249),
+            fusionStages: fusionStages,
+            layers: layers,
+            compatibility: this.checkCompatibility(state)
+        };
     },
 
     /* ---------- Randomize value for a card ---------- */
@@ -2214,6 +2280,8 @@ function generateAndDisplay() {
     // Display prompts
     document.getElementById('positive-prompt').textContent = result.positive;
     document.getElementById('negative-prompt').textContent = result.negative;
+    document.getElementById('style-prompt-short').textContent = result.styleShort;
+    document.getElementById('style-prompt-long').textContent = result.styleLong;
 
     // Display layers
     document.getElementById('layer-rhythm').textContent = result.layers.rhythmDriver;
@@ -2309,6 +2377,12 @@ function attachControlEvents() {
     });
     document.getElementById('btn-copy-negative').addEventListener('click', () => {
         copyText(document.getElementById('negative-prompt').textContent);
+    });
+    document.getElementById('btn-copy-style-short').addEventListener('click', () => {
+        copyText(document.getElementById('style-prompt-short').textContent);
+    });
+    document.getElementById('btn-copy-style-long').addEventListener('click', () => {
+        copyText(document.getElementById('style-prompt-long').textContent);
     });
     document.getElementById('btn-copy-both').addEventListener('click', () => {
         const pos = document.getElementById('positive-prompt').textContent;

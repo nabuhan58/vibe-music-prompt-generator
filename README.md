@@ -16,6 +16,8 @@ A fully client-side, single-file web application that generates rule-validated, 
 - **Tri-state cards**: Include / Auto / Exclude with lock toggles
 - **Compatibility rule engine** with warnings for traditional music theory conflicts
 - **Positive + Negative prompt generation** ready to copy into Suno, Udio, or Lyria
+- **Descriptor-only output**: comma-separated descriptors without section labels in standard and Fusion modes
+- **Length-limited STYLE PROMPT boxes**: under 120 and under 250 characters with individual copy buttons
 - **Presets**: Save, load, export, and import prompt configurations
 - **URL sharing**: Encode settings in a shareable link
 - **Copy buttons** with fallback for `file://` protocol
@@ -44,7 +46,7 @@ Download only `index.html` for personal use; no other project files are required
 3. Toggle **Fusion Mode** for structured genre-blending prompts
 4. Lock cards (🔒) to preserve values across randomizations
 5. Set cards to **Include** to force values, or **Exclude** to push to negative prompt
-6. Copy positive/negative prompts for use in AI music engines
+6. Copy the positive, negative, or length-limited STYLE PROMPT outputs for use in AI music engines
 
 ## Musicology Coverage
 
