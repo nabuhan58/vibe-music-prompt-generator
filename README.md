@@ -7,11 +7,18 @@ A fully client-side web application that generates rule-validated, music-product
 ## Features
 
 - **28-dimension musicology database** covering Global, Pan-Indian, and Kerala/Malabar traditions
+  - 22 ragas with Arohana/Avarohana and characteristic phrases
+  - 26 languages/dialects with phonetic timbral descriptions
+  - 38 Indian instruments + 25 global instruments
+  - 35 genres across Indian classical, folk, and global styles
 - **Rule-of-Three sonic layers**: Rhythm Driver + Melodic Lead + Harmonic Bed
 - **Fusion Mode** with structured 7-stage pipeline for genre-blending prompts
 - **Tri-state cards**: Include / Auto / Exclude with lock toggles
 - **Compatibility rule engine** with warnings for traditional music theory conflicts
 - **Positive + Negative prompt generation** ready to copy into Suno, Udio, or Lyria
+- **Presets**: Save, load, export, and import prompt configurations
+- **URL sharing**: Encode settings in a shareable link
+- **Copy buttons** with fallback for `file://` protocol
 
 ## Guardrails
 

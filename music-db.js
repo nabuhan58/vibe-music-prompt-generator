@@ -29,6 +29,11 @@ const MUSIC_DB = {
         { id: 'japanese', name: 'Japanese', region: 'Global', phonetic: 'soft consonants, pitch accent' },
         { id: 'korean', name: 'Korean', region: 'Global', phonetic: 'crisp syllables, wide vibrato' },
         { id: 'arabic', name: 'Arabic', region: 'Middle East', phonetic: 'guttural, melismatic runs' },
+        { id: 'sinhala', name: 'Sinhala', region: 'Sri Lanka', phonetic: 'rhythmic, island melodic patterns' },
+        { id: 'nepali', name: 'Nepali', region: 'Nepal/Himalaya', phonetic: 'mountain folk, flute-like phrasing' },
+        { id: 'bhojpuri', name: 'Bhojpuri', region: 'Bihar/East UP', phonetic: 'folky, energetic delivery' },
+        { id: 'rajasthani', name: 'Rajasthani', region: 'Rajasthan', phonetic: 'desert folk, sarangi-like timbre' },
+        { id: 'kashmiri', name: 'Kashmiri', region: 'Kashmir', phonetic: 'sufiana, santoor resonance' },
         { id: 'instrumental', name: 'Instrumental (no vocables)', region: 'Global', phonetic: 'none — pure instrumentation' }
     ],
 
@@ -84,7 +89,15 @@ const MUSIC_DB = {
         { id: 'metal', name: 'Heavy Metal', family: 'Global', era: '1970s-present' },
         { id: 'country', name: 'Country / Americana', family: 'Global', era: '1920s-present' },
         { id: 'kpop', name: 'K-Pop', family: 'Global Pop', era: '1990s-present' },
-        { id: 'afrobeats', name: 'Afrobeats', family: 'Global', era: '2000s-present' }
+        { id: 'afrobeats', name: 'Afrobeats', family: 'Global', era: '2000s-present' },
+        { id: 'baul', name: 'Baul Folk', family: 'Bengali Folk', era: 'timeless' },
+        { id: 'kathakali_music', name: 'Kathakali Music', family: 'Kerala Classical', era: 'timeless' },
+        { id: 'yakshagana', name: 'Yakshagana', family: 'Coastal Karnataka', era: 'timeless' },
+        { id: 'bhajan', name: 'Bhajan / Kirtan', family: 'Devotional', era: 'timeless' },
+        { id: 'sufi_fusion', name: 'Sufi Fusion', family: 'Contemporary Sufi', era: '2000s-present' },
+        { id: 'indie_indian', name: 'Indie Indian', family: 'Indian Independent', era: '2010s-present' },
+        { id: 'dhol_tash', name: 'Dhol Tash', family: 'Maharashtrian Folk', era: 'timeless' },
+        { id: 'lavani', name: 'Lavani', family: 'Maharashtrian Folk', era: 'timeless' }
     ],
 
     /* ---------- 4. MOODS & EMOTIONAL DESCRIPTORS ---------- */
@@ -126,7 +139,17 @@ const MUSIC_DB = {
         { id: 'swarmandal', name: 'Swarmandal (harp)', family: 'string', ragas: 'hindustani' },
         { id: 'gotuvadyam', name: 'Gotuvadyam', family: 'percussion', talas: 'kerala temple' },
         { id: 'kuzhal', name: 'Kuzhal (kerala flute)', family: 'wind', ragas: 'kerala folk' },
-        { id: 'thalam', name: 'Thalam (kerala cymbals)', family: 'percussion', talas: 'kerala temple' }
+        { id: 'thalam', name: 'Thalam (kerala cymbals)', family: 'percussion', talas: 'kerala temple' },
+        { id: 'rudra_veena', name: 'Rudra Veena', family: 'string', ragas: 'hindustani, dhrupad' },
+        { id: 'chitraveena', name: 'Chitra Veena', family: 'string', ragas: 'carnatic slide veena' },
+        { id: 'ektara', name: 'Ektara', family: 'string', ragas: 'baul folk, one-string drone' },
+        { id: 'dotara', name: 'Dotara', family: 'string', ragas: 'bengali folk, two-string' },
+        { id: 'duggi', name: 'Duggi', family: 'percussion', talas: 'bengali baul folk' },
+        { id: 'khartal', name: 'Khartal', family: 'percussion', talas: 'rajasthan folk, wooden clappers' },
+        { id: 'daphli', name: 'Daphli (frame drum)', family: 'percussion', talas: 'rajasthan, gujarat folk' },
+        { id: 'chang', name: 'Chang', family: 'percussion', talas: 'kerala theyyam ritual' },
+        { id: 'm_addalam', name: 'Maddalam', family: 'percussion', talas: 'kerala temple, kathakali' },
+        { id: 'thappu', name: 'Thappu (kerala drum)', family: 'percussion', talas: 'kerala folk, theyyam' }
     ],
 
     /* ---------- 6. GLOBAL ACOUSTIC & ELECTRONIC ---------- */
@@ -306,6 +329,55 @@ const MUSIC_DB = {
             notes: 'S R G M P D N', character: 'monsoon, komal Ma and Dha',
             phrases: ['S R M P', 'P M G R', 'N D P M'],
             timeTheor: 'monsoon', mood: 'rainy melancholy'
+        },
+        {
+            id: 'madhyamavati', name: 'Madhyamavati', type: 'carnatic',
+            arohana: 'S R2 G3 P M1 N3 S\'', avarohana: 'S\' N3 D2 P M1 G3 R2 S',
+            notes: 'S R2 G3 P M1 D2 N3', character: 'carnatic ragam with shuddha Ma, devotional',
+            phrases: ['S R2 G3 P', 'P M1 G3 R2', 'M1 P D2 N3'],
+            timeTheor: 'any time', mood: 'devotional, peaceful'
+        },
+        {
+            id: 'hindolam', name: 'Hindolam', type: 'carnatic',
+            arohana: 'S G2 M1 D2 N2 S\'', avarohana: 'S\' N2 D2 M1 G2 S',
+            notes: 'S G2 M1 D2 N2', character: 'pentatonic, spring raga, playful',
+            phrases: ['S G2 M1 D2', 'D2 M1 G2 S', 'N2 S\' N2 D2'],
+            timeTheor: 'spring season', mood: 'playful, spring-like'
+        },
+        {
+            id: 'natabhairavi', name: 'Natabhairavi', type: 'carnatic',
+            arohana: 'S R2 G2 M1 P D1 N2 S\'', avarohana: 'S\' N2 D1 P M1 G2 R2 S',
+            notes: 'S R2 G2 M1 P D1 N2', character: 'natural minor equivalent, emotional depth',
+            phrases: ['S R2 G2 M1', 'M1 P D1 N2', 'N2 S\' N2 D1'],
+            timeTheor: 'any time', mood: 'emotional, deep pathos'
+        },
+        {
+            id: 'sahana', name: 'Sahana', type: 'carnatic',
+            arohana: 'S R1 G3 M1 P N2 S\'', avarohana: 'S\' N2 D1 P M1 G3 R1 S',
+            notes: 'S R1 G3 M1 P D1 N2', character: 'komal Re, devotional evening raga',
+            phrases: ['S R1 G3 M1', 'M1 P N2 S\'', 'D1 P M1 G3'],
+            timeTheor: 'evening', mood: 'devotional, evening peace'
+        },
+        {
+            id: 'charukeshi', name: 'Charukeshi', type: 'carnatic',
+            arohana: 'S R2 G3 M1 P D1 N2 S\'', avarohana: 'S\' N2 D1 P M1 G3 R2 S',
+            notes: 'S R2 G3 M1 P D1 N2', character: 'major scale with komal Dha, romantic',
+            phrases: ['S R2 G3 M1', 'M1 P D1 N2', 'N2 S\' N2 D1'],
+            timeTheor: 'any time', mood: 'romantic, gentle'
+        },
+        {
+            id: 'darbari', name: 'Darbari Kanada', type: 'hindustani',
+            arohana: 'S r G M P d N S', avarohana: 'S N D P M G r S',
+            notes: 'S r G M P D N', character: 'court raga, komal Re and Dha, majestic',
+            phrases: ['S r G M P', 'P M G r S', 'N D P M G'],
+            timeTheor: 'late night', mood: 'majestic, courtly'
+        },
+        {
+            id: 'malhar', name: 'Malhar (Megh Malhar)', type: 'hindustani',
+            arohana: 'S R M P N S', avarohana: 'S N D P M G R S',
+            notes: 'S R G M P D N', character: 'rain-called raga, komal Ma, monsoon summoning',
+            phrases: ['S R M P N', 'N P M G R', 'D P M G R'],
+            timeTheor: 'monsoon', mood: 'rain-summoning, earthy'
         }
     ],
 

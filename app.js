@@ -426,6 +426,7 @@ function populateChips(cardElement, def) {
             chip.classList.add('selected');
             const select = cardElement.querySelector('.param-select');
             select.value = id;
+            setTriState(def.id, 'include');
             updateCardValue(def.id);
             generateAndDisplay();
         });
@@ -470,6 +471,9 @@ function attachCardEvents(def, card) {
     // Dropdown
     const select = card.querySelector('.param-select');
     select.addEventListener('change', () => {
+        if (select.value) {
+            setTriState(def.id, 'include');
+        }
         updateCardValue(def.id);
         generateAndDisplay();
     });
@@ -486,6 +490,15 @@ function attachCardEvents(def, card) {
             });
         });
     }
+}
+
+function setTriState(cardId, triState) {
+    const card = cardElements[cardId];
+    if (!card) return;
+    appState[cardId].triState = triState;
+    card.querySelectorAll('.tri-state-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.state === triState);
+    });
 }
 
 function updateCardValue(cardId) {
@@ -505,11 +518,18 @@ function updateCardValue(cardId) {
         state.value = null;
     }
 
+    // Sync chip selection with current value
+    const currentId = state.value ? (state.value.id || state.value) : null;
+    card.querySelectorAll('.chip').forEach(chip => {
+        chip.classList.toggle('selected', chip.dataset.valueId === currentId);
+    });
+
     // Update current value display
     const currentDiv = card.querySelector('.current-value');
     if (state.value) {
         const name = typeof state.value === 'string' ? state.value : state.value.name;
-        currentDiv.textContent = `Current: ${name}`;
+        const prefix = state.triState === 'auto' ? 'Auto' : 'Current';
+        currentDiv.textContent = `${prefix}: ${name}`;
         currentDiv.classList.add('visible');
     } else {
         currentDiv.classList.remove('visible');
@@ -664,11 +684,229 @@ function attachControlEvents() {
 }
 
 function copyText(text) {
-    navigator.clipboard.writeText(text).then(() => {
-        console.log('Copied to clipboard');
-    }).catch(err => {
-        console.error('Copy failed:', err);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Copied to clipboard');
+        }).catch(err => {
+            fallbackCopy(text);
+        });
+    } else {
+        fallbackCopy(text);
+    }
+}
+
+function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+    } catch (err) {
+        showToast('Copy failed — select and copy manually');
+    }
+    document.body.removeChild(textarea);
+}
+
+function showToast(message) {
+    let toast = document.getElementById('toast-notification');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast-notification';
+        toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#eaeaea;padding:12px 24px;border-radius:8px;border:1px solid #e94560;z-index:10000;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,0.4);';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+
+/* =========================================================================
+   PRESETS & URL SHARING
+   ========================================================================= */
+
+function serializeState() {
+    const serialized = {};
+    CARD_DEFINITIONS.forEach(def => {
+        const s = appState[def.id];
+        serialized[def.id] = {
+            locked: s.locked,
+            triState: s.triState,
+            valueId: s.value ? (s.value.id || s.value) : null
+        };
     });
+    serialized.fusionMode = document.getElementById('fusion-mode').checked;
+    return serialized;
+}
+
+function deserializeState(serialized) {
+    initState();
+    if (!serialized) return;
+
+    CARD_DEFINITIONS.forEach(def => {
+        const s = serialized[def.id];
+        if (!s) return;
+        appState[def.id].locked = s.locked || false;
+        appState[def.id].triState = s.triState || 'auto';
+        if (s.valueId) {
+            const values = getValuesForCard(def);
+            appState[def.id].value = values.find(v => (v.id || v) === s.valueId) || s.valueId;
+        }
+    });
+
+    document.getElementById('fusion-mode').checked = serialized.fusionMode || false;
+
+    // Update UI to match
+    renderAllCards();
+    CARD_DEFINITIONS.forEach(def => {
+        const card = cardElements[def.id];
+        const s = appState[def.id];
+        if (!card) return;
+        card.querySelector('.lock-toggle').textContent = s.locked ? '🔒' : '🔓';
+        card.classList.toggle('locked', s.locked);
+        card.querySelectorAll('.tri-state-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.state === s.triState);
+        });
+        if (s.value) {
+            const id = s.value.id || s.value;
+            card.querySelector('.param-select').value = id;
+        }
+        updateCardValue(def.id);
+    });
+}
+
+function encodeStateToURL() {
+    const serialized = serializeState();
+    const json = JSON.stringify(serialized);
+    const encoded = btoa(encodeURIComponent(json));
+    return encoded;
+}
+
+function decodeStateFromURL(hash) {
+    try {
+        const json = decodeURIComponent(atob(hash));
+        return JSON.parse(json);
+    } catch (e) {
+        return null;
+    }
+}
+
+/* ----- Presets (localStorage) ----- */
+
+function getPresets() {
+    try {
+        return JSON.parse(localStorage.getItem('rafusion_presets') || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function savePresets(presets) {
+    localStorage.setItem('rafusion_presets', JSON.stringify(presets));
+}
+
+function saveCurrentPreset(name) {
+    const presets = getPresets();
+    const preset = {
+        id: Date.now().toString(),
+        name: name || `Preset ${presets.length + 1}`,
+        date: new Date().toISOString(),
+        state: serializeState()
+    };
+    presets.push(preset);
+    savePresets(presets);
+    renderPresetsList();
+    showToast(`Preset "${preset.name}" saved`);
+}
+
+function loadPreset(id) {
+    const presets = getPresets();
+    const preset = presets.find(p => p.id === id);
+    if (!preset) return;
+    deserializeState(preset.state);
+    generateAndDisplay();
+    showToast(`Loaded "${preset.name}"`);
+}
+
+function deletePreset(id) {
+    const presets = getPresets();
+    const idx = presets.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    const name = presets[idx].name;
+    presets.splice(idx, 1);
+    savePresets(presets);
+    renderPresetsList();
+    showToast(`Deleted "${name}"`);
+}
+
+function renderPresetsList() {
+    const list = document.getElementById('presets-list');
+    const presets = getPresets();
+
+    if (presets.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:1rem;">No saved presets yet. Save your current settings!</p>';
+        return;
+    }
+
+    list.innerHTML = presets.map(p => `
+        <div class="preset-item">
+            <div class="preset-info">
+                <div class="preset-name">${escapeHtml(p.name)}</div>
+                <div class="preset-date">${new Date(p.date).toLocaleDateString()}</div>
+            </div>
+            <div class="preset-actions">
+                <button class="preset-btn load" data-id="${p.id}">Load</button>
+                <button class="preset-btn delete" data-id="${p.id}">✕</button>
+            </div>
+        </div>
+    `).join('');
+
+    list.querySelectorAll('.preset-btn.load').forEach(btn => {
+        btn.addEventListener('click', () => loadPreset(btn.dataset.id));
+    });
+    list.querySelectorAll('.preset-btn.delete').forEach(btn => {
+        btn.addEventListener('click', () => deletePreset(btn.dataset.id));
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function exportPresets() {
+    const presets = getPresets();
+    const data = JSON.stringify(presets, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rafusion-presets.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Presets exported');
+}
+
+function importPresets(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const existing = getPresets();
+            const merged = [...existing, ...imported];
+            savePresets(merged);
+            renderPresetsList();
+            showToast(`Imported ${imported.length} preset(s)`);
+        } catch (err) {
+            showToast('Import failed: invalid JSON');
+        }
+    };
+    reader.readAsText(file);
 }
 
 /* =========================================================================
@@ -679,5 +917,49 @@ document.addEventListener('DOMContentLoaded', () => {
     initState();
     renderAllCards();
     attachControlEvents();
+
+    // Load state from URL hash if present
+    if (window.location.hash.length > 1) {
+        const serialized = decodeStateFromURL(window.location.hash.substring(1));
+        if (serialized) {
+            deserializeState(serialized);
+        }
+    }
+
     generateAndDisplay();
+
+    // Presets panel events
+    document.getElementById('btn-presets').addEventListener('click', () => {
+        const section = document.getElementById('presets-section');
+        section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        if (section.style.display === 'block') {
+            renderPresetsList();
+        }
+    });
+    document.getElementById('btn-close-presets').addEventListener('click', () => {
+        document.getElementById('presets-section').style.display = 'none';
+    });
+    document.getElementById('btn-save-preset').addEventListener('click', () => {
+        const nameInput = document.getElementById('preset-name');
+        saveCurrentPreset(nameInput.value.trim());
+        nameInput.value = '';
+    });
+    document.getElementById('btn-export-presets').addEventListener('click', exportPresets);
+    document.getElementById('btn-import-presets').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+    });
+    document.getElementById('import-file').addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            importPresets(e.target.files[0]);
+            e.target.value = '';
+        }
+    });
+
+    // Share button
+    document.getElementById('btn-share').addEventListener('click', () => {
+        const encoded = encodeStateToURL();
+        const url = window.location.origin + window.location.pathname + '#' + encoded;
+        copyText(url);
+        showToast('Shareable URL copied!');
+    });
 });

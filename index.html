@@ -25,6 +25,8 @@
                 </label>
                 <button id="btn-lock-all" class="btn btn-secondary" title="Lock all cards">🔒 Lock All</button>
                 <button id="btn-unlock-all" class="btn btn-secondary" title="Unlock all cards">🔓 Unlock All</button>
+                <button id="btn-share" class="btn btn-secondary" title="Copy shareable URL with current settings">🔗 Share</button>
+                <button id="btn-presets" class="btn btn-secondary" title="Manage saved presets">💾 Presets</button>
                 <button id="btn-reset" class="btn btn-danger" title="Reset everything">↺ Reset</button>
             </div>
         </div>
@@ -83,6 +85,22 @@
         <div class="fusion-pipeline" id="fusion-pipeline">
             <!-- Fusion stages injected by app.js -->
         </div>
+    </section>
+
+    <!-- ============ PRESETS PANEL ============ -->
+    <section class="presets-section" id="presets-section" style="display:none;">
+        <div class="presets-header">
+            <h2>💾 Saved Presets</h2>
+            <button id="btn-close-presets" class="btn btn-small">✕ Close</button>
+        </div>
+        <div class="presets-actions">
+            <input type="text" id="preset-name" class="param-search" placeholder="Preset name..." style="max-width:200px;">
+            <button id="btn-save-preset" class="btn btn-small btn-primary">💾 Save Current</button>
+            <button id="btn-export-presets" class="btn btn-small">📤 Export</button>
+            <button id="btn-import-presets" class="btn btn-small">📥 Import</button>
+            <input type="file" id="import-file" accept=".json" style="display:none;">
+        </div>
+        <div id="presets-list" class="presets-list"></div>
     </section>
 
     <!-- ============ FOOTER / GUARDRAILS ============ -->
