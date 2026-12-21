@@ -22,6 +22,78 @@ const RuleEngine = {
         return shuffled.slice(0, n);
     },
 
+    getValue(state, cardId, pool) {
+        const card = state[cardId];
+        if (card?.value) return card.value;
+        const excluded = card?.excludedValue;
+        const choices = !excluded ? pool : pool.filter(value => {
+            const valueId = typeof value === 'string' ? value : value.id;
+            const excludedId = typeof excluded === 'string' ? excluded : excluded.id;
+            return value !== excluded && valueId !== excludedId;
+        });
+        return this.pick(choices.length > 0 ? choices : pool);
+    },
+
+    withoutExclusions(state) {
+        const promptState = {};
+        Object.keys(state).forEach(key => {
+            const card = state[key];
+            promptState[key] = card && typeof card === 'object' && !Array.isArray(card) ? { ...card } : card;
+        });
+        Object.keys(promptState).forEach(key => {
+            const card = promptState[key];
+            if (card?.triState === 'exclude') {
+                promptState[key] = { ...card, value: null, excludedValue: card.value };
+            }
+        });
+        return promptState;
+    },
+
+    getPool(cardId) {
+        const pools = {
+            language: MUSIC_DB.languages,
+            region: MUSIC_DB.regions,
+            genre: MUSIC_DB.genres,
+            mood: MUSIC_DB.moods,
+            key: MUSIC_DB.keys,
+            raga: MUSIC_DB.ragas,
+            tala: MUSIC_DB.talas,
+            tempo: MUSIC_DB.tempos,
+            beats: MUSIC_DB.globalGrooves,
+            drums: MUSIC_DB.drumPatterns,
+            melody: MUSIC_DB.melodyPatterns,
+            bass: MUSIC_DB.bassPatterns,
+            production: MUSIC_DB.production,
+            era: MUSIC_DB.eras,
+            fusionType: MUSIC_DB.fusionTypes,
+            structure: MUSIC_DB.structures,
+            arc: MUSIC_DB.emotionalArcs,
+            scene: MUSIC_DB.cinematicScenes,
+            season: MUSIC_DB.seasonsWeather,
+            festival: MUSIC_DB.festivals,
+            prosody: MUSIC_DB.prosody,
+            leadInstrument: MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind'),
+            globalInstrument: MUSIC_DB.globalInstruments,
+            vocal: MUSIC_DB.vocalTechniques,
+            instruments: MUSIC_DB.indianInstruments,
+            playingTech: MUSIC_DB.playingTechniques
+        };
+        return pools[cardId] || [];
+    },
+
+    resolveState(state) {
+        const promptState = this.withoutExclusions(state);
+        Object.keys(promptState).forEach(cardId => {
+            const card = promptState[cardId];
+            if (!card?.triState || card.value) return;
+            const pool = this.getPool(cardId);
+            if (pool.length > 0) {
+                card.value = this.getValue(promptState, cardId, pool);
+            }
+        });
+        return promptState;
+    },
+
     /* ---------- Slot-based schema: Rule of Three ---------- */
     buildThreeLayers(state) {
         const rhythmDriver = this.buildRhythmDriver(state);
@@ -31,26 +103,26 @@ const RuleEngine = {
     },
 
     buildRhythmDriver(state) {
-        const tala = state.tala?.value || this.pick(MUSIC_DB.talas);
-        const groove = state.beats?.value || this.pick(MUSIC_DB.globalGrooves);
-        const drums = state.drums?.value || this.pick(MUSIC_DB.drumPatterns);
-        const tempo = state.tempo?.value || this.pick(MUSIC_DB.tempos);
+        const tala = this.getValue(state, 'tala', MUSIC_DB.talas);
+        const groove = this.getValue(state, 'beats', MUSIC_DB.globalGrooves);
+        const drums = this.getValue(state, 'drums', MUSIC_DB.drumPatterns);
+        const tempo = this.getValue(state, 'tempo', MUSIC_DB.tempos);
         const tempoStr = tempo.bpm ? `${tempo.bpm[0]}-${tempo.bpm[1]} BPM` : tempo.name;
         return `${tala.name} (${tala.beats} beats, ${tala.subdivision}) driven by ${drums.name.toLowerCase()} with ${groove.name.toLowerCase()} feel at ${tempoStr}`;
     },
 
     buildMelodicLead(state) {
-        const raga = state.raga?.value || this.pick(MUSIC_DB.ragas);
+        const raga = this.getValue(state, 'raga', MUSIC_DB.ragas);
         const stringWinds = MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind');
-        const instrument = state.leadInstrument?.value || this.pick(stringWinds);
-        const motif = state.melody?.value || this.pick(MUSIC_DB.melodyPatterns);
+        const instrument = this.getValue(state, 'leadInstrument', stringWinds);
+        const motif = this.getValue(state, 'melody', MUSIC_DB.melodyPatterns);
         return `${instrument.name} playing raga ${raga.name} (${raga.arohana} / ${raga.avarohana}) with ${motif.name.toLowerCase()} articulation`;
     },
 
     buildHarmonicBed(state) {
-        const key = state.key?.value || this.pick(MUSIC_DB.keys);
+        const key = this.getValue(state, 'key', MUSIC_DB.keys);
         const drone = this.pick(['tanpura drone', 'synth pad', 'string sustain', 'organ pad']);
-        const bass = state.bass?.value || this.pick(MUSIC_DB.bassPatterns);
+        const bass = this.getValue(state, 'bass', MUSIC_DB.bassPatterns);
         return `${key} key with ${drone}, ${bass.name.toLowerCase()} foundation in low-mid frequencies`;
     },
 
@@ -118,7 +190,7 @@ const RuleEngine = {
     },
 
     /* ---------- Positive prompt builder (standard mode) ---------- */
-    buildPositivePrompt(state) {
+    buildPositivePrompt(state, layers = this.buildThreeLayers(state)) {
         const parts = [];
 
         // Region & Origin
@@ -149,8 +221,31 @@ const RuleEngine = {
             parts.push(`Mood: ${mood}`);
         }
 
+        if (state.fusionType?.value) {
+            parts.push(`Fusion style: ${state.fusionType.value.name}`);
+        }
+
+        if (state.vocal?.value && state.language?.value?.id !== 'instrumental') {
+            const vocal = state.vocal.value;
+            parts.push(`Vocal style: ${vocal.name} — ${vocal.description}`);
+        }
+
+        if (state.instruments?.value) {
+            const instrument = state.instruments.value;
+            const family = instrument.family ? ` (${instrument.family})` : '';
+            parts.push(`Instrumentation: ${instrument.name}${family}`);
+        }
+
+        if (state.globalInstrument?.value) {
+            parts.push(`Global instrument: ${state.globalInstrument.value.name}`);
+        }
+
+        if (state.playingTech?.value) {
+            const technique = state.playingTech.value;
+            parts.push(`Playing technique: ${technique.name} — ${technique.description}`);
+        }
+
         // Rule of Three layers
-        const layers = this.buildThreeLayers(state);
         parts.push(`RHYTHM DRIVER: ${layers.rhythmDriver}`);
         parts.push(`MELODIC LEAD: ${layers.melodicLead}`);
         parts.push(`HARMONIC BED: ${layers.harmonicBed}`);
@@ -199,28 +294,28 @@ const RuleEngine = {
         const stages = [];
 
         // 1. Fusion Archetype & Era
-        const fusion = state.fusionType?.value || this.pick(MUSIC_DB.fusionTypes);
-        const era = state.era?.value || this.pick(MUSIC_DB.eras);
+        const fusion = this.getValue(state, 'fusionType', MUSIC_DB.fusionTypes);
+        const era = this.getValue(state, 'era', MUSIC_DB.eras);
         stages.push(`[${fusion.name} | ${era.name}]`);
 
         // 2. Anchor Groove / Shared Tala-Meter & BPM
-        const tala = state.tala?.value || this.pick(MUSIC_DB.talas);
-        const tempo = state.tempo?.value || this.pick(MUSIC_DB.tempos);
+        const tala = this.getValue(state, 'tala', MUSIC_DB.talas);
+        const tempo = this.getValue(state, 'tempo', MUSIC_DB.tempos);
         const bpmRange = tempo.bpm ? `${tempo.bpm[0]}-${tempo.bpm[1]} BPM` : 'moderate BPM';
         stages.push(`[Anchor: ${tala.name} ${tala.subdivision} at ${bpmRange}]`);
 
         // 3. Regional Lead Instrument & Raga/Articulation
-        const raga = state.raga?.value || this.pick(MUSIC_DB.ragas);
+        const raga = this.getValue(state, 'raga', MUSIC_DB.ragas);
         const stringWinds = MUSIC_DB.indianInstruments.filter(i => i.family === 'string' || i.family === 'wind');
-        const leadInst = state.leadInstrument?.value || this.pick(stringWinds);
+        const leadInst = this.getValue(state, 'leadInstrument', stringWinds);
         stages.push(`[Regional lead: ${leadInst.name} playing ${raga.name} — ${raga.character}]`);
 
         // 4. Global Electronic/Acoustic Counterpart
-        const globalInst = state.globalInstrument?.value || this.pick(MUSIC_DB.globalInstruments);
+        const globalInst = this.getValue(state, 'globalInstrument', MUSIC_DB.globalInstruments);
         stages.push(`[Global counterpart: ${globalInst.name}]`);
 
         // 5. Vocal/Timbre & Dialect Phrasing Bridge
-        const lang = state.language?.value || this.pick(MUSIC_DB.languages);
+        const lang = this.getValue(state, 'language', MUSIC_DB.languages);
         stages.push(`[Timbre bridge: ${lang.phonetic}]`);
 
         // 6. Blending Mechanism
@@ -228,8 +323,8 @@ const RuleEngine = {
         stages.push(`[Blend: ${blend}]`);
 
         // 7. Spatial Mix, Atmospheric Context & Mastering
-        const production = state.production?.value || this.pick(MUSIC_DB.production);
-        const scene = state.scene?.value || this.pick(MUSIC_DB.cinematicScenes);
+        const production = this.getValue(state, 'production', MUSIC_DB.production);
+        const scene = this.getValue(state, 'scene', MUSIC_DB.cinematicScenes);
         const prodName = typeof production === 'string' ? production : production.name;
         stages.push(`[Mix: ${prodName}, Scene: ${scene.name}]`);
 
@@ -241,25 +336,26 @@ const RuleEngine = {
 
     /* ---------- Main generate function ---------- */
     generate(state, fusionMode) {
+        const promptState = this.resolveState(state);
+        const negative = this.buildNegativePrompt(state, state.exclusions);
+        const layers = this.buildThreeLayers(promptState);
+        const compatibility = this.checkCompatibility(promptState);
         if (fusionMode) {
-            const fusion = this.buildFusionPrompt(state);
-            const negative = this.buildNegativePrompt(state, state.exclusions);
+            const fusion = this.buildFusionPrompt(promptState);
             return {
-                positive: fusion.prompt,
+                positive: `${fusion.prompt}. ${this.buildPositivePrompt(promptState, layers)}`,
                 negative: negative,
                 fusionStages: fusion.stages,
-                layers: this.buildThreeLayers(state),
-                compatibility: this.checkCompatibility(state)
+                layers: layers,
+                compatibility: compatibility
             };
         } else {
-            const positive = this.buildPositivePrompt(state);
-            const negative = this.buildNegativePrompt(state, state.exclusions);
             return {
-                positive: positive,
+                positive: this.buildPositivePrompt(promptState, layers),
                 negative: negative,
                 fusionStages: null,
-                layers: this.buildThreeLayers(state),
-                compatibility: this.checkCompatibility(state)
+                layers: layers,
+                compatibility: compatibility
             };
         }
     },
@@ -267,38 +363,9 @@ const RuleEngine = {
     /* ---------- Randomize value for a card ---------- */
     randomizeValue(cardId, currentState) {
         const card = currentState[cardId];
-        if (!card || card.locked) return card?.value;
+        if (!card || (card.locked && card.value)) return card?.value;
 
-        const dbMap = {
-            language: MUSIC_DB.languages,
-            region: MUSIC_DB.regions,
-            genre: MUSIC_DB.genres,
-            mood: MUSIC_DB.moods,
-            key: MUSIC_DB.keys,
-            raga: MUSIC_DB.ragas,
-            tala: MUSIC_DB.talas,
-            tempo: MUSIC_DB.tempos,
-            beats: MUSIC_DB.globalGrooves,
-            drums: MUSIC_DB.drumPatterns,
-            melody: MUSIC_DB.melodyPatterns,
-            bass: MUSIC_DB.bassPatterns,
-            production: MUSIC_DB.production,
-            era: MUSIC_DB.eras,
-            fusionType: MUSIC_DB.fusionTypes,
-            structure: MUSIC_DB.structures,
-            arc: MUSIC_DB.emotionalArcs,
-            scene: MUSIC_DB.cinematicScenes,
-            season: MUSIC_DB.seasonsWeather,
-            festival: MUSIC_DB.festivals,
-            prosody: MUSIC_DB.prosody,
-            leadInstrument: MUSIC_DB.indianInstruments,
-            globalInstrument: MUSIC_DB.globalInstruments,
-            vocal: MUSIC_DB.vocalTechniques,
-            instruments: MUSIC_DB.indianInstruments,
-            playingTech: MUSIC_DB.playingTechniques
-        };
-
-        const pool = dbMap[cardId];
+        const pool = this.getPool(cardId);
         if (!pool || pool.length === 0) return card?.value;
 
         let newValue;
@@ -409,6 +476,13 @@ function createCardElement(def) {
     return card;
 }
 
+function setCardTriState(cardElement, cardState, triState) {
+    cardState.triState = triState;
+    cardElement.querySelectorAll('.tri-state-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.state === triState);
+    });
+}
+
 function populateChips(cardElement, def) {
     const chipContainer = cardElement.querySelector('.chip-container');
     const values = getValuesForCard(def);
@@ -426,6 +500,7 @@ function populateChips(cardElement, def) {
             chip.classList.add('selected');
             const select = cardElement.querySelector('.param-select');
             select.value = id;
+            setCardTriState(cardElement, appState[def.id], 'include');
             updateCardValue(def.id);
             generateAndDisplay();
         });
@@ -459,9 +534,7 @@ function attachCardEvents(def, card) {
     // Tri-state buttons
     card.querySelectorAll('.tri-state-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            card.querySelectorAll('.tri-state-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            appState[def.id].triState = btn.dataset.state;
+            setCardTriState(card, appState[def.id], btn.dataset.state);
             updateCardValue(def.id);
             generateAndDisplay();
         });
@@ -470,6 +543,7 @@ function attachCardEvents(def, card) {
     // Dropdown
     const select = card.querySelector('.param-select');
     select.addEventListener('change', () => {
+        setCardTriState(card, appState[def.id], select.value ? 'include' : 'auto');
         updateCardValue(def.id);
         generateAndDisplay();
     });
@@ -538,7 +612,10 @@ function generateAndDisplay() {
     // Auto-fill random values for auto cards
     CARD_DEFINITIONS.forEach(def => {
         const cardState = appState[def.id];
-        if (cardState.triState === 'auto' && !cardState.locked) {
+        const shouldRandomize = cardState.triState === 'auto'
+            ? !cardState.locked || !cardState.value
+            : cardState.triState === 'include' && !cardState.value;
+        if (shouldRandomize) {
             const newValue = RuleEngine.randomizeValue(def.id, appState);
             if (newValue) {
                 cardState.value = newValue;
